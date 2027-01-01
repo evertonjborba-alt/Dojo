@@ -29,6 +29,18 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .hero .tx{max-width:760px;margin:0 auto;padding:0 16px 20px}.hero .lab{color:var(--acc);font-weight:700;font-size:14px}
 .hero h1{font-size:clamp(22px,6vw,34px);margin:6px 0 14px}
 .chip{background:var(--pan2);color:var(--ink);border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px}
+*{-webkit-tap-highlight-color:transparent}
+button,.btn,.chip,nav a,.meia,select,input{transition:transform .13s cubic-bezier(.2,.7,.2,1),background-color .22s,color .22s,box-shadow .22s,border-color .22s}
+button:active,.btn:active,.meia:active,nav a:active,a.chip:active,#sync:active{transform:scale(.95)}
+button.pri:active{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 25%,transparent)}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent);outline:0}
+.entra{animation:aparece .28s ease-out both}
+.entra .card,.entra h2,.entra .days,.entra .links,.entra .mac{animation:sobe .5s cubic-bezier(.2,.7,.2,1) both}
+.entra .card:nth-child(2){animation-delay:.05s}.entra .card:nth-child(3){animation-delay:.1s}.entra .card:nth-child(4){animation-delay:.15s}.entra .card:nth-child(5){animation-delay:.2s}.entra .card:nth-child(n+6){animation-delay:.25s}
+.entra .rf{animation:enche .9s cubic-bezier(.2,.7,.2,1) .15s both}.entra .bar i{animation:larg .8s cubic-bezier(.2,.7,.2,1) .1s both}
+.entra .hero .tx>*{animation:sobe .55s cubic-bezier(.2,.7,.2,1) both}.entra .hero .tx>:nth-child(2){animation-delay:.08s}.entra .hero .tx>:nth-child(3){animation-delay:.16s}
+.msg.nova{animation:sobe .28s cubic-bezier(.2,.7,.2,1) both}
+@keyframes aparece{from{opacity:0}}@keyframes sobe{from{opacity:0;transform:translateY(14px)}}@keyframes enche{from{stroke-dasharray:0 188.5}}@keyframes larg{from{width:0}}
 .t1{animation:v1 1.7s ease-in-out infinite}.t2{animation:v2 1.3s ease-in-out infinite}.t3{animation:v3 1.1s ease-in-out infinite}
 @keyframes v1{0%,100%{d:path("M142 104q-9-5-18-4")}50%{d:path("M142 104q-8 2-19-7")}}
 @keyframes v2{0%,100%{d:path("M142 106q-8 4-16 6")}50%{d:path("M142 106q-9-3-18 1")}}
@@ -691,7 +703,7 @@ const MIC='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><p
 let digitando=false,filaM=Promise.resolve();
 const sorte=a=>a[Math.floor(Math.random()*a.length)],espera=ms=>new Promise(r=>setTimeout(r,ms));
 function renderChat(){if(!S.cfg)return;const ch=S.chat&&S.chat.length?S.chat:[{t:'Sou o mestre do dojo. Pode falar comigo do seu jeito: comida, treino, sono, como você está, ou pedir uma mudança no plano.'}];
- $('chat').innerHTML=ch.map(x=>`<div class="msg ${x.q?'eu':''}">${esc(x.t)}</div>`).join('')+(digitando?'<div class="msg dig" aria-label="O mestre está digitando"><i></i><i></i><i></i></div>':'')+(pend&&!digitando?'<div class="row"><button class="pri" data-a="simM">Confirmar</button><button data-a="naoM">Cancelar</button></div>':'');
+ $('chat').innerHTML=ch.map((x,i)=>`<div class="msg ${x.q?'eu':''}${i===ch.length-1&&S.chat&&S.chat.length?' nova':''}">${esc(x.t)}</div>`).join('')+(digitando?'<div class="msg dig" aria-label="O mestre está digitando"><i></i><i></i><i></i></div>':'')+(pend&&!digitando?'<div class="row"><button class="pri" data-a="simM">Confirmar</button><button data-a="naoM">Cancelar</button></div>':'');
  $('sug').innerHTML=SUGS.map(x=>`<button data-a="sug">${x}</button>`).join('');
  const v=!!(window.Dojo&&Dojo.ouvir);$('mic').hidden=!v;$('mic').innerHTML=MIC;$('vozB').hidden=!(window.Dojo&&Dojo.falar);$('vozB').textContent=C().voz?'Respostas em voz alta: ligado':'Respostas em voz alta: desligado';$('vozB').className=C().voz?'on':'';
  if(location.hash==='#mestre')scrollTo(0,document.body.scrollHeight)}
@@ -721,6 +733,7 @@ const VS=['hoje','treino','dieta','evo','mestre','ajustes'];
 function rota(){const h=(location.hash||'#hoje').slice(1),v=!S.cfg?'inicio':VS.includes(h)?h:'hoje';
  ['inicio'].concat(VS).forEach(x=>$('v-'+x).hidden=x!==v);$('nav').hidden=!S.cfg;
  if(v==='ajustes')renderAj();if(v==='mestre')renderChat();
+ const el=$('v-'+v);el.classList.remove('entra');void el.offsetWidth;el.classList.add('entra');clearTimeout(rota.t);rota.t=setTimeout(()=>el.classList.remove('entra'),1100);
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('sel',a.getAttribute('href')==='#'+v));scrollTo(0,0)}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='perg'){e.preventDefault();enviar(e.target.value)}});
 addEventListener('hashchange',rota);
