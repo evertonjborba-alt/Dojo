@@ -49,6 +49,7 @@ ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
 h3 svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
 .o5{grid-template-columns:minmax(0,1fr) 70px 40px 40px 70px}.o5 button{font-size:13px}
 .msg{max-width:88%;width:fit-content;padding:10px 14px;border-radius:16px;margin:8px 0;background:var(--pan);white-space:pre-line;overflow-wrap:anywhere}.msg.eu{margin-left:auto;background:var(--acc);color:var(--onacc)}
+.dig{display:flex;gap:5px;padding:14px 16px}.dig i{width:8px;height:8px;border-radius:50%;background:var(--mut);animation:pula 1s infinite}.dig i:nth-child(2){animation-delay:.15s}.dig i:nth-child(3){animation-delay:.3s}@keyframes pula{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-4px)}}
 .sug{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.sug button{flex:none;font-size:13px;min-height:38px}
 .comp{position:sticky;bottom:76px;background:var(--bg);padding:8px 0;display:flex;gap:8px}.comp input{flex:1}.comp #mic{width:48px;padding:0;flex:none}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--pan);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
@@ -631,7 +632,7 @@ function responder(q0){
  if((m=q.match(/(?:aumenta|diminui|muda|coloca|deixa|reduz)\w*\s+(?:o |a )?(.+?)\s+(?:para|pra|em)\s+(\d+)\s*(?:g|gramas)/))){const fa=achaAlim(m[1]),ref=achaRef(q),v=+m[2];if(fa){const ms=c.meals.filter(r=>(!ref||r.id===ref)&&r.i.some(i=>i[0]===fa.k));if(ms.length)return confirma(fa.n+' passa para '+v+' g em '+ms.map(r=>r.n.toLowerCase()).join(' e '),()=>ms.forEach(r=>r.i.forEach(i=>{if(i[0]===fa.k)i[1]=v})))}}
  if(/dormi (muito )?(mal|pouco|pessim)|noite (ruim|pessima|horrivel|mal dormida|em claro)|mal dormid|nao dormi/.test(q))return'Noite ruim cobra o preço no dia seguinte: mais fome, menos força e menos paciência. Hoje: água desde cedo, proteína em todas as refeições para segurar a fome, café só até o meio da tarde e treino com uma carga um pouco menor, sem culpa. À noite, tela desligada 30 minutos antes e cama mais cedo. Uma noite ruim não estraga a semana.';
  if(/\b(com|muita|tanta|morrendo de|to com|estou com) fome\b|\bfome\b/.test(q)&&!/fome (a|de) noite|antes de dormir/.test(q)){const prox=c.meals.find(r=>!o.ref[r.id]);return'Fome de verdade se resolve com comida do plano, não na força de vontade. '+(prox?'A sua próxima refeição é '+prox.n.toLowerCase()+' ('+nf(sum(prox)[0])+' kcal); se já está na hora, come.':'Você já marcou todas as refeições de hoje.')+' Antes, um copo grande de água e 10 minutos: muita fome é sede ou tédio. Se ainda apertar, opções leves: ovo cozido, iogurte natural, fruta ou legumes à vontade.'}
- if(!/dormi|sono|\bdor\b|doendo|\d/.test(q)){const sn=SENT.find(x=>x[0].test(q));if(sn&&!(sn===SENT[6]&&/\bnao\b/.test(q))){const r=sn[1];return r[Math.floor(Math.random()*r.length)].replace('{P}',proxPasso())}}
+ if(!/dormi|sono|\bdor\b|doendo|\d/.test(q)){const sn=SENT.find(x=>x[0].test(q));if(sn&&!(sn===SENT[6]&&/\bnao\b/.test(q))){const r=sn[1];return(sn===SENT[6]?'':'\u200c')+r[Math.floor(Math.random()*r.length)].replace('{P}',proxPasso())}}
  // comida
  const al0=achaAlim(q),ref=achaRef(q),al=al0&&al0.k==='cafe'&&/cafe da manha/.test(q)?null:al0,comeu=/(^|\s)(comi|bebi|tomei|almocei|jantei|lanchei|mandei|devorei)\b/.test(q);
  if(comeu&&al&&al.k!=='cafe'){const qt=qtd(q,al),kc=al.kc*qt.g/100;(o.extras=o.extras||[]).push({n:al.n+' '+porcao(al,qt),k:Math.round(kc)});aplica();const r=T-refK(o);
@@ -646,7 +647,7 @@ function responder(q0){
   return t+'\nValores médios de tabela.'}
  // números
  const sem=ultimos(7),kb0=KB.find(x=>x[0].test(q));
- if(kb0&&!/\b(meu|minha|meus|minhas|hoje|ontem|semana|estou|to|tou)\b/.test(q))return kb0[1];
+ if(kb0&&!/\b(meu|minha|meus|minhas|hoje|ontem|semana|estou|to|tou)\b/.test(q))return'\u200b'+kb0[1];
  if(/quanto falta|o que falta|falta (o que|muito)|faltam/.test(q))return'Para fechar hoje:\n'+resumoDia();
  if(/resumo|como (eu )?(estou|to|tou|fui|foi (o|a) (meu|minha))|minha semana|meu dia|relatorio|desempenho|meu progresso/.test(q)&&!/sono|agua|passo|peso/.test(q)){
   const dp=sem.filter(d=>d.passos),ds2=sem.filter(d=>d.sono),ok=sem.filter(d=>xp(d)>=60).length;
@@ -666,7 +667,7 @@ function responder(q0){
  if(/caloria|kcal/.test(q))return'Seu plano tem '+nf(T)+' kcal por dia. Hoje você marcou '+nf(refK(o))+' kcal'+(o.extras&&o.extras.length?', incluindo '+o.extras.length+' extra(s)':'')+', restam '+nf(Math.max(0,T-refK(o)))+'.'+(S.band&&S.band.kcal!=null?' Gasto pela pulseira até agora: '+nf(S.band.kcal)+' kcal.':'');
  if(/ponto|energia|sequencia|patente|nivel|rank/.test(q)){const pts=Object.values(S.dias).reduce((a,d)=>a+xp(d),0);let r=0;RANKS.forEach((x,i)=>{if(pts>=x[0])r=i});return'Energia de hoje: '+xp(o)+'/100. Total: '+nf(pts)+' pontos, patente '+RANKS[r][1]+'.'+(RANKS[r+1]?' Faltam '+nf(RANKS[r+1][0]-pts)+' para '+RANKS[r+1][1]+'.':'')}
  if(/pulseira|sincroniz|diagnost/.test(q))return'Última leitura da pulseira: '+(S.dbg||'ainda não sincronizou')+'. Para atualizar, toque no selo da pulseira na tela Hoje.';
- const kb=KB.find(x=>x[0].test(q));if(kb)return kb[1];
+ const kb=KB.find(x=>x[0].test(q));if(kb)return'\u200b'+kb[1];
  if(/motiv|desanim|sem vontade|preguic|cansad|desist|nao quero|nao consigo|nao consegui|fraquej|forca|incentiv|frase|to mal|dificil|animo/.test(q)){const fs=frases(),f=fs[Math.floor(Math.random()*fs.length)]||'Faz o de hoje.';let st=0;for(let d=xp(o)>=60?NOW:addD(NOW,-1);xp(S.dias[iso(d)])>=60;d=addD(d,-1))st++;
   const falta=[o.ativ?'':'a atividade de hoje',(o.passos||0)>=g.passos?'':nf(g.passos-(o.passos||0))+' passos',AG(o)>=g.agua?'':nf(g.agua-AG(o))+' ml de água'].filter(Boolean);
   return f+'\n'+(/desist/.test(q)?'Desistir agora é jogar fora o que você já fez. Você não precisa de vontade, precisa do próximo passo. ':'')+(st?'Você está há '+st+(st===1?' dia':' dias')+' seguidos cumprindo. ':'')+(falta.length?'O próximo passo de hoje: '+falta[0]+'.':'Hoje já está tudo cumprido. Descansa com a consciência tranquila.')}
@@ -677,14 +678,33 @@ function responder(q0){
 
 const SUGS=['Como estou hoje?','Quanto falta?','Calorias de 2 ovos','Treino de hoje','Como foi meu sono?','Me motiva','O que você faz?'];
 const MIC='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="ic" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.900V22h2v-3.100A7 7 0 0 0 19 12Z"/></svg>';
-function renderChat(){if(!S.cfg)return;const ch=S.chat&&S.chat.length?S.chat:[{t:'Sou o mestre do dojo. Pergunte de comida, treino, sono e dos seus números, registre o que fez ou peça mudanças no plano. Se travar, diga "o que você faz".'}];
- $('chat').innerHTML=ch.map(x=>`<div class="msg ${x.q?'eu':''}">${esc(x.t)}</div>`).join('')+(pend?'<div class="row"><button class="pri" data-a="simM">Confirmar</button><button data-a="naoM">Cancelar</button></div>':'');
- $('sug').innerHTML=SUGS.map(s=>`<button data-a="sug">${s}</button>`).join('');
+let digitando=false,filaM=Promise.resolve();
+const sorte=a=>a[Math.floor(Math.random()*a.length)],espera=ms=>new Promise(r=>setTimeout(r,ms));
+function renderChat(){if(!S.cfg)return;const ch=S.chat&&S.chat.length?S.chat:[{t:'Sou o mestre do dojo. Pode falar comigo do seu jeito: comida, treino, sono, como você está, ou pedir uma mudança no plano.'}];
+ $('chat').innerHTML=ch.map(x=>`<div class="msg ${x.q?'eu':''}">${esc(x.t)}</div>`).join('')+(digitando?'<div class="msg dig" aria-label="O mestre está digitando"><i></i><i></i><i></i></div>':'')+(pend&&!digitando?'<div class="row"><button class="pri" data-a="simM">Confirmar</button><button data-a="naoM">Cancelar</button></div>':'');
+ $('sug').innerHTML=SUGS.map(x=>`<button data-a="sug">${x}</button>`).join('');
  const v=!!(window.Dojo&&Dojo.ouvir);$('mic').hidden=!v;$('mic').innerHTML=MIC;$('vozB').hidden=!(window.Dojo&&Dojo.falar);$('vozB').textContent=C().voz?'Respostas em voz alta: ligado':'Respostas em voz alta: desligado';$('vozB').className=C().voz?'on':'';
  if(location.hash==='#mestre')scrollTo(0,document.body.scrollHeight)}
-function enviar(t){t=String(t||'').trim();if(!t||!S.cfg)return;let r;try{r=responder(t)}catch(e){r='Tive um problema para responder essa. Tente dizer de outro jeito.'}
- S.chat=(S.chat||[]).concat([{q:1,t},{t:r}]).slice(-60);gravar();renderChat();$('perg').value='';
- if(C().voz&&window.Dojo&&Dojo.falar)try{Dojo.falar(r.replace(/[•×]/g,' ').replace(/\n/g,'. '))}catch(e){}}
+// quebra a resposta em falas curtas, como numa conversa
+function partes(r){const out=[];r.split('\n\n').forEach(b=>{const ls=b.split('\n');
+  if(ls.length>=3){out.push(b);return}
+  ls.forEach(l=>{const ss=l.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ú"“])/);let cur='';ss.forEach(x=>{if(cur&&(cur+' '+x).length>150){out.push(cur);cur=x}else cur=cur?cur+' '+x:x});if(cur)out.push(cur)})});
+ return out.filter(Boolean)}
+function abertura(r){const n=P().nome?P().nome.split(' ')[0]:'';
+ if(r[0]==='\u200c')return sorte(n?['Ei, '+n+'.',n+', tô aqui.','Obrigado por me contar, '+n+'.']:['Tô aqui.','Obrigado por me contar.']);
+ if(r[0]==='\u200b')return sorte(['Boa pergunta.','Essa é importante.','Vou direto ao ponto.','']);
+ if(/^(Registrei|Anotei|Marquei|Peso registrado|Sono registrado|Passos de hoje|Atividade de hoje marcada)/.test(r))return sorte(['Anotado.','Boa, registrei.','Feito.']);
+ if(/^Vou fazer isto/.test(r))return sorte(['Entendi o pedido.','Certo, deixa comigo.','Entendi.']);
+ if(/^(Hoje:|Para fechar hoje|Passos hoje|Sono de hoje|Água hoje|Peso atual|Energia de hoje|Seu plano tem)/.test(r))return sorte(['Deixa eu olhar aqui.','Puxei os seus números.','Olhei o seu dia.']);
+ if(/: [\d.]+ kcal, /.test(r))return sorte(['Deixa eu ver.','Olhei na tabela.','']);
+ return''}
+function enviar(t){t=String(t||'').trim();if(!t||!S.cfg)return;$('perg').value='';
+ S.chat=(S.chat||[]).concat([{q:1,t}]).slice(-80);digitando=true;document.body.dataset.m='';renderChat();
+ filaM=filaM.then(async()=>{let r;try{r=responder(t)}catch(e){r='Tive um problema para responder essa. Tente dizer de outro jeito.'}
+  const ab=abertura(r);r=r.replace(/^[\u200b\u200c]/,'');const ps=(ab?[ab]:[]).concat(partes(r));
+  if(C().voz&&window.Dojo&&Dojo.falar)try{Dojo.falar(ps.join('. ').replace(/[•×]/g,' ').replace(/\n/g,'. '))}catch(e){}
+  for(let i=0;i<ps.length;i++){digitando=true;renderChat();await espera(window.__rapido?5:Math.min(1900,450+ps[i].length*14));S.chat=S.chat.concat([{t:ps[i]}]).slice(-80);digitando=i<ps.length-1;renderChat();if(digitando)await espera(window.__rapido?5:280)}
+  digitando=false;gravar();renderChat();document.body.dataset.m='ok'})}
 window.onFala=t=>{if(t)enviar(t);else{const b=$('mic');if(b)b.classList.remove('on')}};
 
 const VS=['hoje','treino','dieta','evo','mestre','ajustes'];
