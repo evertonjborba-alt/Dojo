@@ -48,6 +48,9 @@ ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
 .ring{width:62px;height:62px;display:block}.rb{fill:none;stroke:var(--bg);stroke-width:7}.rf{fill:none;stroke:var(--acc);stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .4s}.rf.ok{stroke:var(--ok)}.ic{fill:var(--ink)}
 h3 svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
 .o5{grid-template-columns:minmax(0,1fr) 70px 40px 40px 70px}.o5 button{font-size:13px}
+.msg{max-width:88%;width:fit-content;padding:10px 14px;border-radius:16px;margin:8px 0;background:var(--pan);white-space:pre-line;overflow-wrap:anywhere}.msg.eu{margin-left:auto;background:var(--acc);color:var(--onacc)}
+.sug{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.sug button{flex:none;font-size:13px;min-height:38px}
+.comp{position:sticky;bottom:76px;background:var(--bg);padding:8px 0;display:flex;gap:8px}.comp input{flex:1}.comp #mic{width:48px;padding:0;flex:none}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--pan);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav a{text-align:center;text-decoration:none;font-weight:600;font-size:13px;color:var(--mut);padding:13px 0;border-radius:12px}nav a.sel{color:var(--onacc);background:var(--acc)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -85,7 +88,7 @@ nav a{text-align:center;text-decoration:none;font-weight:600;font-size:13px;colo
 </svg>
 <div class="tx"><p class="lab" id="missao"></p>
 <h1 id="frase"></h1>
-<div class="row"><span class="chip" id="rank"></span><span class="chip" id="streak"></span><span class="chip" id="sync" role="button" tabindex="0">Pulseira</span></div></div>
+<div class="row"><span class="chip" id="rank"></span><span class="chip" id="streak"></span><span class="chip" id="sync" role="button" tabindex="0">Pulseira</span><a class="chip" href="#ajustes" style="text-decoration:none">Ajustes</a></div></div>
 </div>
 <main>
 <div class="card" id="apkBox" hidden><h3>Atualização do app</h3><p class="mut" id="apkTx" style="margin:6px 0 10px"></p><button class="pri" data-a="apk" style="width:100%">Baixar e instalar</button></div>
@@ -141,9 +144,11 @@ nav a{text-align:center;text-decoration:none;font-weight:600;font-size:13px;colo
 <div class="card"><h3>Caminho do ninja</h3><p class="mut" style="margin:6px 0 10px">Cada dia vale até 100 pontos: treino 40, passos 20, água 15, refeições 20, sono 5.</p><div class="lad" id="lad"></div></div>
 </main></section>
 
+<section id="v-mestre" hidden><main><h2>Mestre</h2><div id="chat"></div><div class="sug" id="sug"></div><div class="comp"><button id="mic" data-a="mic" hidden aria-label="Falar com o mestre"></button><input id="perg" placeholder="Pergunte ou peça ao mestre" autocomplete="off" enterkeyhint="send"><button class="pri" data-a="envia">Enviar</button></div><button data-a="voz" id="vozB" hidden style="width:100%;margin:4px 0 12px"></button></main></section>
+
 <section id="v-ajustes" hidden><main><h2>Ajustes</h2><div id="aj"></div></main></section>
 
-<nav id="nav"><a href="#hoje">Hoje</a><a href="#treino">Treino</a><a href="#dieta">Dieta</a><a href="#evo">Evolução</a><a href="#ajustes">Ajustes</a></nav>
+<nav id="nav"><a href="#hoje">Hoje</a><a href="#treino">Treino</a><a href="#dieta">Dieta</a><a href="#evo">Evolução</a><a href="#mestre">Mestre</a></nav>
 
 <script>
 {
@@ -162,8 +167,151 @@ filho:{cobrador:['{F} não vai ouvir as suas desculpas. Vai ver o que você fez.
 calmo:['{F} vai aprender mais com o que você faz do que com o que você fala.','Cada treino é mais um ano de colo, de bola no pátio e de história para contar.','O melhor presente para quem está chegando é um pai com saúde para ficar muito tempo.','Você treina para correr atrás dele sem cansar.','Pai presente começa agora: um passo, um copo de água, uma refeição certa por vez.','Daqui a uns anos ele vai te olhar como herói. Hoje você constrói esse cara.','Faz o de hoje. O de amanhã ele vai ver.']},
 geral:{cobrador:['Você disse que o seu motivo é: {M}. Então prova hoje.','Ninguém vai fazer por você. Levanta e cumpre a missão.','Lembra por que começou: {M}. Desistir hoje é abandonar isso.','Desculpa não queima caloria. Treino, prato certo e água, sim.','Você já sabe o que tem que fazer. Falta fazer.','Daqui a 3 meses você vai agradecer ou se arrepender do dia de hoje. Escolhe agora.','Meta não se negocia. O que muda é só o quanto você quer.'],
 calmo:['Um passo de cada vez. O seu motivo: {M}.','Constância vence intensidade. Faz o de hoje.','Você não precisa de um dia perfeito, só de um dia cumprido.','Cada copo de água e cada refeição certa contam.','Lembra do seu motivo: {M}. Ele continua valendo hoje.']}};
-// alimento: nome, kcal, proteína, carbo, gordura por 100 g, grupo
-const F={pao:['Pão francês',300,8,58.6,3.1,'c'],paoint:['Pão integral',253,9.4,49.9,3.7,'c'],arroz:['Arroz branco',128,2.5,28.1,.2,'c'],feijao:['Feijão',76,4.8,13.6,.5,'c'],batata:['Batata cozida',52,1.2,11.9,0,'c'],bdoce:['Batata doce cozida',77,.6,18.4,.1,'c'],mac:['Macarrão cozido',158,5.8,31,.9,'c'],aipim:['Aipim cozido',125,.6,30.1,.3,'c'],ovo:['Ovo mexido ou cozido',146,13.3,.6,9.5,'p'],frango:['Peito de frango grelhado',159,32,0,2.5,'p'],patinho:['Patinho moído refogado',219,35.9,0,7.3,'p'],tilapia:['Tilápia grelhada',128,26,0,2.7,'p'],mus:['Mussarela',330,22.6,3,25.2,'g'],minas:['Queijo minas',264,17.4,3.2,20.2,'g'],azeite:['Azeite de oliva',884,0,0,100,'g'],leg:['Legumes ou salada',30,1.5,6,.2,'v'],banana:['Banana',98,1.3,26,.1,'f'],maca:['Maçã',56,.3,15.2,0,'f'],laranja:['Laranja',45,1,11.5,.1,'f']};
+// alimentos: chave|nome|kcal|proteína|carbo|gordura por 100 g|gramas da unidade|unidade|apelidos
+const nz=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(\d),(\d)/g,'$1.$2').replace(/[?!;"(),]+/g,' ').replace(/\.(?!\d)/g,' ').replace(/:(?!\d)/g,' ').replace(/\s+/g,' ').trim();
+const ALIM=`
+arroz|Arroz branco|128|2.5|28.1|0.2|||arroz,arroz branco cozido
+arrozint|Arroz integral|124|2.6|25.8|1|||arroz integral cozido
+feijao|Feijão|76|4.8|13.6|0.5|||feijao,feijao preto,feijao carioca
+lentilha|Lentilha cozida|93|6.3|16.3|0.5|||lentilha
+grao|Grão-de-bico cozido|164|8.9|27.4|2.6|||grao de bico,grao-de-bico
+mac|Macarrão cozido|158|5.8|31|0.9|||macarrao,massa,espaguete,miojo
+batata|Batata cozida|52|1.2|11.9|0|||batata,batata inglesa
+bdoce|Batata doce cozida|77|0.6|18.4|0.1|||batata doce
+aipim|Aipim cozido|125|0.6|30.1|0.3|||aipim,mandioca,macaxeira
+batatafrita|Batata frita|267|5|35.6|13.1|||batata frita,fritas
+pure|Purê de batata|108|2|15|4.5|||pure
+polenta|Polenta cozida|70|1.5|15|0.3|||polenta,angu
+cuscuz|Cuscuz de milho|113|2.2|25.3|0.7|||cuscuz
+tapioca|Tapioca pronta|240|0|60|0|50|tapioca média|tapioca
+aveia|Aveia em flocos|394|13.9|66.6|8.5|15|colher de sopa|aveia
+granola|Granola|420|10|65|13|30|porção|granola
+pao|Pão francês|300|8|58.6|3.1|50|pão francês|pao,paes,pao frances,paes franceses,cacetinho,pao de sal,paozinho
+paoint|Pão integral|253|9.4|49.9|3.7|25|fatia|pao integral
+paoforma|Pão de forma|265|8.5|50|3|25|fatia|pao de forma
+paoqueijo|Pão de queijo|363|5.1|34.2|24.6|25|unidade pequena|pao de queijo,paes de queijo
+paoalho|Pão de alho|350|7|40|18|50|unidade|pao de alho
+torrada|Torrada|377|10.5|74.6|3.3|10|unidade|torrada
+biscoitosal|Biscoito água e sal|432|10.1|68.7|14.4|6|unidade|biscoito salgado,bolacha salgada,cream cracker,bolacha agua e sal
+biscoitorech|Biscoito recheado|472|6.4|70.5|19.6|13|unidade|biscoito recheado,bolacha recheada,bolacha,biscoito
+bolo|Bolo simples|324|5.5|55|9.5|60|fatia|bolo
+pipoca|Pipoca com óleo|448|9.9|70.3|15.9|||pipoca
+ovo|Ovo mexido ou cozido|146|13.3|0.6|9.5|50|ovo|ovo,ovo cozido,ovo mexido,omelete
+ovofrito|Ovo frito|240|15.6|1.2|18.6|50|ovo|ovo frito,ovos fritos
+frango|Peito de frango grelhado|159|32|0|2.5|||frango,peito de frango,frango grelhado
+sobrecoxa|Sobrecoxa de frango assada|233|28.7|0|12.2|||sobrecoxa,coxa de frango,frango assado
+frangofrito|Frango frito|250|28|6|13|||frango frito,frango empanado
+patinho|Patinho moído refogado|219|35.9|0|7.3|||patinho,carne moida,guisado
+alcatra|Alcatra grelhada|241|31.9|0|11.6|||alcatra,bife,carne grelhada,carne
+picanha|Picanha grelhada|289|26.4|0|19.5|||picanha
+contrafile|Contrafilé grelhado|278|29.9|0|16.6|||contrafile,contra file,entrecot
+costela|Costela bovina assada|373|28.8|0|27.7|||costela
+churrasco|Churrasco (carne gorda)|290|26|0|20|||churrasco
+linguica|Linguiça de porco grelhada|296|23.2|0|21.9|||linguica,salsichao
+lombo|Lombo de porco assado|210|35.7|0|6.4|||lombo,porco
+bacon|Bacon frito|541|37|1.4|42|||bacon
+salsicha|Salsicha|257|13|3|21|50|unidade|salsicha
+presunto|Presunto|94|14.3|2.1|2.7|15|fatia|presunto
+peru|Peito de peru|110|18|3|2.5|15|fatia|peito de peru,blanquet
+mortadela|Mortadela|269|12|5.8|21.6|15|fatia|mortadela
+salame|Salame|398|25.8|2.9|30.6|||salame
+hamburguer|Hambúrguer bovino grelhado|210|13.2|11.3|12.4|80|unidade|hamburguer bovino,carne de hamburguer
+tilapia|Tilápia grelhada|128|26|0|2.7|||tilapia,peixe,peixe grelhado
+salmao|Salmão grelhado|229|23.9|0|14|||salmao
+atum|Atum em conserva|166|26.2|0|6|||atum
+sardinha|Sardinha em conserva|285|15.9|0|24|||sardinha
+camarao|Camarão cozido|90|19|0|1|||camarao
+leite|Leite integral|61|3.2|4.7|3.3|200|copo|leite,leite integral
+leitedesn|Leite desnatado|35|3.4|4.9|0.2|200|copo|leite desnatado
+iogurte|Iogurte natural|61|3.5|4.7|3.3|170|pote|iogurte,iogurte natural
+iogurtegrego|Iogurte grego|110|6|9|5.5|100|pote|iogurte grego
+mus|Mussarela|330|22.6|3|25.2|20|fatia|mussarela,mucarela,queijo mussarela,queijo
+minas|Queijo minas|264|17.4|3.2|20.2|30|fatia|queijo minas,minas frescal,queijo branco
+prato|Queijo prato|360|22.7|1.9|29.1|20|fatia|queijo prato
+cottage|Queijo cottage|98|11|3.4|4.3|||cottage
+requeijao|Requeijão cremoso|257|9.6|2.4|23.4|30|colher de sopa|requeijao
+ricota|Ricota|140|12.6|3.8|8.1|||ricota
+manteiga|Manteiga|726|0.4|0.1|82.4|10|colher de chá cheia|manteiga
+margarina|Margarina|596|0|0|67|10|colher de chá cheia|margarina
+cremeleite|Creme de leite|221|1.5|4.5|22.5|15|colher de sopa|creme de leite,nata
+leitecond|Leite condensado|313|7.7|57|6.7|20|colher de sopa|leite condensado
+whey|Whey protein em pó|400|80|8|6|30|dose|whey,whey protein
+azeite|Azeite de oliva|884|0|0|100|13|colher de sopa|azeite
+oleo|Óleo de soja|884|0|0|100|13|colher de sopa|oleo
+maionese|Maionese|302|0.6|7.9|30.5|12|colher de sopa|maionese
+amendoim|Amendoim torrado|606|22.5|18.7|54|||amendoim
+pastaamendoim|Pasta de amendoim|593|25|20|50|15|colher de sopa|pasta de amendoim
+castanhacaju|Castanha de caju|570|18.5|29.1|46.3|||castanha de caju,castanha
+castanhapara|Castanha-do-pará|643|14.5|15.1|63.5|4|unidade|castanha do para,castanha-do-para
+nozes|Nozes|620|14|18.4|59.4|||nozes,noz
+abacate|Abacate|96|1.2|6|8.4|||abacate
+banana|Banana|98|1.3|26|0.1|100|banana média|banana
+maca|Maçã|56|0.3|15.2|0|130|maçã|maca
+laranja|Laranja|45|1|11.5|0.1|140|laranja|laranja
+mamao|Mamão|40|0.5|10.4|0.1|||mamao
+manga|Manga|64|0.4|16.7|0.3|||manga
+abacaxi|Abacaxi|48|0.9|12.3|0.1|75|fatia|abacaxi
+melancia|Melancia|33|0.9|8.1|0|200|fatia|melancia
+melao|Melão|29|0.7|7.5|0|||melao
+uva|Uva|53|0.7|13.6|0.2|||uva
+morango|Morango|30|0.9|6.8|0.3|||morango
+pera|Pera|53|0.6|14|0.1|130|pera|pera
+tangerina|Bergamota ou tangerina|38|0.8|9.6|0.1|100|unidade|bergamota,tangerina,mexerica
+kiwi|Kiwi|51|1.3|11.5|0.6|75|kiwi|kiwi
+goiaba|Goiaba|54|1.1|13|0.4|||goiaba
+acai|Açaí (polpa adoçada)|110|0.7|21.5|3.7|||acai
+sucolaranja|Suco de laranja natural|41|0.7|9.5|0.1|200|copo|suco de laranja,suco natural
+sucocaixa|Suco de caixinha|48|0|12|0|200|copo|suco de caixinha,suco
+aguacoco|Água de coco|22|0|5.3|0|200|copo|agua de coco
+leg|Legumes ou salada|30|1.5|6|0.2|||legumes,salada,verdura,verduras
+alface|Alface|11|1.3|1.7|0.2|||alface
+tomate|Tomate|15|1.1|3.1|0.2|||tomate
+cenoura|Cenoura|34|1.3|7.7|0.2|||cenoura
+brocolis|Brócolis cozido|25|2.1|4.4|0.5|||brocolis
+abobrinha|Abobrinha cozida|15|1.1|3|0.2|||abobrinha
+couve|Couve refogada|90|1.7|8.7|6.6|||couve
+abobora|Abóbora cozida|40|1|9|0.3|||abobora,moranga
+beterraba|Beterraba cozida|32|1.3|7.2|0.1|||beterraba
+pepino|Pepino|10|0.9|2|0|||pepino
+cebola|Cebola|39|1.7|8.9|0.1|||cebola
+milho|Milho verde|98|3.2|17.1|2.4|||milho
+ervilha|Ervilha|74|4.6|13.4|0.4|||ervilha
+pizza|Pizza de mussarela|260|11|30|10|120|fatia|pizza,pizza de mussarela,pizza de queijo
+pizzacal|Pizza de calabresa|270|11|28|12|120|fatia|pizza de calabresa,pizza calabresa
+xis|Xis salada|230|11|22|11|400|xis inteiro|xis,xis salada
+hamburgao|Hambúrguer de lanchonete|250|13|24|11|200|lanche inteiro|hamburguer,x burger,x-burger,cheeseburger,x salada
+cachorro|Cachorro-quente|240|9|25|11|200|unidade|cachorro quente,cachorro-quente,hot dog
+pastel|Pastel de carne frito|388|10.1|43.8|20.1|80|unidade|pastel
+coxinha|Coxinha de frango|283|9.6|34.5|11.8|60|unidade|coxinha,salgado,salgadinho
+lasanha|Lasanha à bolonhesa|160|8.5|14|7.5|300|porção|lasanha
+strogonoff|Estrogonofe de frango|157|17.6|2.4|8|150|porção|estrogonofe,strogonoff
+feijoada|Feijoada|117|8.7|11.6|6.5|||feijoada
+farofa|Farofa|350|5|60|9|||farofa
+maionesebat|Salada de batata com maionese|150|2|14|9.5|||salada de batata,salada de maionese,maionese de batata
+sushi|Sushi|150|5|28|1.5|25|peça|sushi
+sopa|Sopa de legumes|35|1.5|6|0.7|300|prato|sopa
+chocolate|Chocolate ao leite|540|7.2|59.6|30.3|25|barrinha|chocolate,chocolate ao leite
+chocoamargo|Chocolate amargo 70%|575|7.5|36|43|10|quadradinho|chocolate amargo,chocolate meio amargo
+sorvete|Sorvete de creme|207|3.5|24|11|60|bola|sorvete
+brigadeiro|Brigadeiro|390|5|60|14|20|unidade|brigadeiro
+docedeleite|Doce de leite|306|5.5|59.5|6|20|colher de sopa|doce de leite
+pudim|Pudim de leite|220|5.5|35|6.5|100|fatia|pudim
+acucar|Açúcar|387|0|99.6|0|5|colher de chá|acucar
+mel|Mel|309|0|84|0|20|colher de sopa|mel
+geleia|Geleia|250|0.3|62|0|20|colher de sopa|geleia
+achocolatado|Achocolatado em pó|401|4.2|91.2|2.2|20|colher de sopa|achocolatado,nescau,toddy
+refri|Refrigerante comum|42|0|10.6|0|350|lata|refrigerante,refri,coca,coca cola,guarana
+refrizero|Refrigerante zero|0|0|0|0|350|lata|refrigerante zero,refri zero,coca zero
+cerveja|Cerveja|41|0.6|3.3|0|350|lata|cerveja,chopp,chope
+vinho|Vinho tinto|85|0.1|2.6|0|150|taça|vinho
+caipirinha|Caipirinha|120|0|12|0|200|copo|caipirinha,caipira
+cafe|Café sem açúcar|2|0.1|0.3|0|50|xícara|cafe,cafe preto
+cafeleite|Café com leite|35|1.8|3|1.8|200|xícara|cafe com leite,pingado
+energetico|Energético|45|0|11|0|250|lata|energetico
+isotonico|Isotônico|24|0|6|0|500|garrafa|isotonico,gatorade
+chimarrao|Chimarrão|0|0|0|0|||chimarrao,mate
+`.trim().split('\n').map(l=>{const a=l.split('|');return{k:a[0],n:a[1],kc:+a[2],p:+a[3],c:+a[4],g:+a[5],ug:+a[6]||0,un:a[7]||'',al:[nz(a[1])].concat((a[8]||'').split(',').filter(Boolean))}});
+const F={};ALIM.forEach(a=>F[a.k]=[a.n,a.kc,a.p,a.c,a.g]);
 const CRU={arroz:.37,feijao:.4,frango:1.33,patinho:1.33,tilapia:1.25};
 const un=i=>i[0]==='pao'?dec(i[1]/50)+(i[1]===50?' pão':' pães'):i[0]==='ovo'?dec(i[1]/50)+(i[1]===50?' ovo':' ovos'):i[0]==='azeite'&&i[1]===5?'1 colher de chá':'';
 const ATV={K:{n:'Bike ergométrica · 30 min',t:'5 min leve para aquecer, 20 min num ritmo em que ainda dá para conversar, 5 min leve para soltar. Bom momento para um podcast.',c:'Bike'},L:{n:'Caminhada longa · 40 a 50 min',t:'Passo firme, na rua ou no parque. Se chover, 35 min de bike em casa valem igual.',c:'Anda'},R:{n:'Descanso ativo',t:'Sem treino hoje. Uma caminhada leve já fecha a missão. Bom dia para preparar as marmitas da semana.',c:'Livre'}};
@@ -174,7 +322,7 @@ W:{A:{n:'Treino A · Push: peito, ombro e tríceps',c:'Push',e:[['Supino reto','
 B:{n:'Treino B · Pull: costas e bíceps',c:'Pull',e:[['Puxada frontal','4×8 a 10'],['Remada baixa','3×10 a 12'],['Remada unilateral com halter','3×10 a 12'],['Face pull','3×12 a 15'],['Rosca direta','3×10 a 12'],['Rosca martelo','3×12'],['Prancha','3×40 s']]},
 C:{n:'Treino C · Perna completa',c:'Perna',e:[['Agachamento livre ou no smith','4×8 a 10'],['Leg press','3×10 a 12'],['Stiff','3×10 a 12'],['Cadeira extensora','3×12 a 15'],['Mesa flexora','3×12 a 15'],['Panturrilha em pé','4×12 a 15'],['Abdominal infra','3×15']]}},
 meals:[{id:'cafe',n:'Café da manhã',i:[['pao',100],['ovo',150],['mus',20]]},{id:'almoco',n:'Almoço',i:[['arroz',120],['feijao',100],['frango',150],['leg',150],['azeite',5]]},{id:'lanche',n:'Lanche da tarde',i:[['pao',50],['ovo',100],['banana',100]]},{id:'janta',n:'Janta',i:[['arroz',100],['feijao',100],['patinho',120],['leg',150],['azeite',5]]}],
-lemb:[{h:'07:30',on:true},{h:'12:30',on:true},{h:'20:00',on:true}]};
+lemb:[{h:'07:30',on:true},{h:'12:30',on:true},{h:'20:00',on:true}],voz:false};
 
 let S={dias:{},pesos:{},cargas:{},band:null,cfg:null},selDia=NOW.getDay(),edT=false,edD=false,aberto={};
 try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.dias)S=Object.assign(S,l)}catch(e){}
@@ -188,7 +336,7 @@ const AG=o=>(Number(o.agua)||0)+(Number(o.aguaB)||0);
 const mac=i=>{const f=F[i[0]]||F.leg,k=i[1]/100;return[f[1]*k,f[2]*k,f[3]*k,f[4]*k]};
 const sum=m=>m.i.map(mac).reduce((a,b)=>a.map((v,j)=>v+b[j]),[0,0,0,0]);
 const tot=ms=>ms.map(sum).reduce((a,b)=>a.map((v,j)=>v+b[j]),[0,0,0,0]);
-const refK=o=>C().meals.filter(m=>o.ref&&o.ref[m.id]).reduce((a,m)=>a+sum(m)[0],0);
+const refK=o=>C().meals.filter(m=>o.ref&&o.ref[m.id]).reduce((a,m)=>a+sum(m)[0],0)+(o.extras||[]).reduce((a,x)=>a+(Number(x.k)||0),0);
 const xp=o=>{if(!o)return 0;let x=o.ativ?40:0;if(Number(o.passos)>=G().passos)x+=20;if(AG(o)>=G().agua)x+=15;x+=Math.min(20,C().meals.filter(m=>o.ref&&o.ref[m.id]).length*20/C().meals.length);if(Number(o.sono)>=G().sono)x+=5;return Math.round(x)};
 const atv=k=>C().W[k]||ATV[k]||ATV.R;
 function frases(){const p=P(),b=(p.filho?FR.filho:FR.geral)[C().tom]||[],minhas=String(C().frases||'').split('\n').map(s=>s.trim()).filter(Boolean);
@@ -241,10 +389,10 @@ function render(){
  const k=c.week[selDia],t=atv(k),hj=selDia===NOW.getDay();
  $('treinoBox').innerHTML=`<h3>${esc(t.n)}</h3>`+(t.e?(edT?t.e.map((e,i)=>`<div class="exe"><input data-ex="${i}" data-f="0" value="${esc(e[0])}" aria-label="Exercício"><input data-ex="${i}" data-f="1" value="${esc(e[1])}" aria-label="Séries"><button data-a="exDel" data-i="${i}" aria-label="Remover">✕</button></div>`).join('')+`<div class="row" style="margin-top:8px"><button data-a="exAdd">Adicionar exercício</button><button class="pri" data-a="edT">Concluir edição</button></div>`:`<p class="mut" style="margin:6px 0">Descanso de 60 a 90 segundos entre séries. Aqueça 5 min antes.</p>`+t.e.map((e,i)=>`<div class="ex"><button data-a="ex" data-i="${k+i}" class="${hj&&o.ex[k+i]?'on':''}" aria-label="Marcar ${esc(e[0])}">${hj&&o.ex[k+i]?'✓':i+1}</button><div><b>${esc(e[0])}</b><span class="mut">${esc(e[1])} · </span><a href="https://www.youtube.com/results?search_query=${encodeURIComponent('como fazer '+e[0]+' execução correta')}">ver execução</a></div><input data-c="${k+i}" inputmode="decimal" placeholder="kg" aria-label="Carga em kg" value="${Number(S.cargas[k+i])||''}"></div>`).join('')+`<button data-a="edT" style="width:100%;margin-top:10px">Trocar exercícios deste treino</button>`):`<p style="margin:10px 0">${t.t}</p>`)+(hj&&!edT?`<button data-a="ativ" class="${o.ativ?'on':'pri'}" style="width:100%;margin-top:12px">${o.ativ?'Atividade concluída':'Concluí a atividade de hoje'}</button>`:'');
  // dieta
- $('dietaRes').textContent=c.meals.length+' refeições simples. Pesos de arroz, feijão, massas e carnes são do alimento já pronto.'+(p.gest?' Sem déficit de calorias: na gravidez e na amamentação, siga a orientação do seu médico.':'');
+ $('dietaRes').textContent=c.meals.length+' refeições simples. Pesos de arroz, feijão, massas e carnes são do alimento já pronto.'+(o.extras&&o.extras.length?' Extras de hoje: '+o.extras.map(x=>x.n+' ('+nf(x.k)+' kcal)').join('; ')+'.':'')+(p.gest?' Sem déficit de calorias: na gravidez e na amamentação, siga a orientação do seu médico.':'');
  $('mac').innerHTML=[['kcal',T[0]],['proteína',T[1]],['carbo',T[2]],['gordura',T[3]]].map((x,i)=>`<div><b>${nf(x[1])}${i?' g':''}</b><small>${x[0]}</small></div>`).join('');
  $('edDietaB').textContent=edD?'Concluir edição':'Editar refeições';$('edDietaB').className=edD?'pri':'';
- const opts=s=>Object.keys(F).map(f=>`<option value="${f}"${f===s?' selected':''}>${F[f][0]}</option>`).join('');
+ const opts=s=>Object.keys(F).sort((a,b)=>F[a][0].localeCompare(F[b][0],'pt')).map(f=>`<option value="${f}"${f===s?' selected':''}>${F[f][0]}</option>`).join('');
  $('meals').innerHTML=c.meals.map((m,mi)=>{const s=sum(m);return`<div class="card"><div class="row sp"><h3>${esc(m.n)}</h3>${edD?'':`<button data-a="ref" data-i="${m.id}" class="${o.ref[m.id]?'on':''}">${o.ref[m.id]?'Comi':'Marcar'}</button>`}</div>`+(edD?m.i.map((i,ii)=>`<div class="exe"><select data-mf="${mi}.${ii}" aria-label="Alimento">${opts(i[0])}</select><input data-mg="${mi}.${ii}" inputmode="numeric" value="${i[1]}" aria-label="Gramas"><button data-a="itDel" data-i="${mi}.${ii}" aria-label="Remover">✕</button></div>`).join('')+`<div class="row sp" style="margin-top:6px"><button data-a="itAdd" data-i="${mi}">Adicionar alimento</button><b>${nf(s[0])} kcal</b></div>`:`<div class="it h" style="margin-top:8px"><span>Alimento</span><span>g</span><span>kcal</span><span>P</span><span>C</span><span>G</span></div>`+m.i.map(i=>{const x=mac(i),u=un(i);return`<div class="it"><span>${(F[i[0]]||F.leg)[0]}${u?`<small>${u}</small>`:''}</span><span>${i[1]}</span><span>${nf(x[0])}</span><span>${nf(x[1])}</span><span>${nf(x[2])}</span><span>${nf(x[3])}</span></div>`}).join('')+`<div class="it t"><span>Total</span><span></span><span>${nf(s[0])}</span><span>${nf(s[1])}</span><span>${nf(s[2])}</span><span>${nf(s[3])}</span></div>`)+'</div>'}).join('');
  const mm={};c.meals.filter(m=>m.id==='almoco'||m.id==='janta').forEach(m=>m.i.forEach(i=>mm[i[0]]=(mm[i[0]]||0)+i[1]*5));
  $('marm').innerHTML=Object.keys(mm).map(f=>`<li>${F[f][0]}: ${nf(mm[f])} g pronto${CRU[f]?', cerca de '+nf(mm[f]*CRU[f]/10)*10+' g cru':''}</li>`).join('');
@@ -280,7 +428,7 @@ function renderAj(){const c=C(),p=P(),g=G(),inp=(l,path,v,t,im)=>`<div><label>${
  `<div class="card"><h3>Mestre na tela inicial</h3><p class="mut" style="margin:6px 0 10px">Segure um espaço vazio da tela inicial do celular, toque em Widgets, procure Dojo e arraste o Mestre. Ele avisa da meta batida, da noite curta, da pouca água e do treino do dia, e tem um botão de +250 ml.</p>${S.bg===false?'<button class="pri" data-a="bg" style="width:100%">Permitir leitura em segundo plano</button><p class="mut" style="margin-top:6px">Sem isso, o Mestre só atualiza os dados da pulseira quando você abre o app.</p>':''}</div>`+
  `<div class="card"><h3>Pulseira</h3><p class="mut" style="margin:6px 0 10px">Última leitura: ${esc(S.dbg||'ainda não sincronizou')}</p><button data-a="sinc" style="width:100%">Sincronizar agora</button></div>`+
  `<div class="card"><h3>Atualizações</h3><p class="mut" style="margin:6px 0 10px">As telas se atualizam sozinhas ao abrir o app. Versão: ${esc(window.Dojo&&Dojo.versao?Dojo.versao():'navegador')}.</p><button data-a="busca" id="buscaB" style="width:100%">Buscar atualização agora</button></div>`+
- `<div class="card"><h3>Treino e dieta</h3><p class="mut" style="margin:6px 0 10px">Para trocar exercícios, abra o treino do dia e toque em Trocar exercícios. Para trocar alimentos e gramas, abra Dieta e toque em Editar refeições.</p><div class="g2"><a class="btn" href="#treino">Abrir treino</a><a class="btn" href="#dieta">Abrir dieta</a></div></div>`;
+ `<div class="card"><h3>Treino e dieta</h3><p class="mut" style="margin:6px 0 10px">Você também pode pedir as mudanças ao Mestre, por texto ou voz. Para trocar exercícios, abra o treino do dia e toque em Trocar exercícios. Para trocar alimentos e gramas, abra Dieta e toque em Editar refeições.</p><div class="g2"><a class="btn" href="#treino">Abrir treino</a><a class="btn" href="#dieta">Abrir dieta</a></div></div>`;
 }
 
 function comecar(){const v=i=>$('o-'+i).value.trim(),nome=v('nome'),sexo=v('sexo'),idade=num(v('idade')),alt=num(v('alt')),peso=num(v('peso')),meta=num(v('meta')),gest=sexo==='f'&&$('o-gest').checked;
@@ -304,6 +452,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a==='tom'){c.tom=i;aj();return}
  if(a==='tema'){c.tema=i;aj();return}
  if(a==='abre'){aberto[i]=!aberto[i];render();return}
+ if(a==='envia'){enviar($('perg').value);return}
+ if(a==='sug'){enviar(b.textContent);return}
+ if(a==='simM'){enviar('Sim');return}
+ if(a==='naoM'){enviar('Não');return}
+ if(a==='mic'){if(window.Dojo&&Dojo.ouvir){b.classList.add('on');Dojo.ouvir()}return}
+ if(a==='voz'){c.voz=!c.voz;gravar();renderChat();if(!c.voz&&window.Dojo&&Dojo.calar)Dojo.calar();return}
  if(a==='cTam'){c.tam[i]=c.tam[i]==='m'?'i':'m';aj();return}
  if(a==='bg'){if(window.Dojo)Dojo.connect();return}
  if(a==='sinc'){if(window.Dojo)Dojo.sync();return}
@@ -338,11 +492,193 @@ function puxar(){if(!window.Dojo||!Dojo.aguaPend||!S.cfg)return;try{const p=JSON
 window.onApk=n=>{$('apkTx').textContent=n||'Nova versão disponível.';$('apkBox').hidden=false;const b=document.querySelector('[data-a=apk]');if(b)b.textContent='Baixar e instalar'};
 window.onChecou=t=>{const b=$('buscaB');if(b)b.textContent='Resultado: '+t};
 window.onVolta=()=>{if(iso(new Date())!==HOJE){location.reload();return}puxar()};
-const VS=['hoje','treino','dieta','evo','ajustes'];
+// ===== Mestre: responde por palavras-chave, sem internet =====
+const ALX=[];ALIM.forEach(a=>a.al.forEach(x=>ALX.push([x,a])));ALX.sort((x,y)=>y[0].length-x[0].length);
+const sing=s=>s.replace(/([a-z]{3,})s\b/g,'$1');
+function achaAlim(q){const a=' '+q+' ',b=' '+sing(q)+' ';for(const[x,al]of ALX){const w=' '+x+' ';if(a.includes(w)||b.includes(w)||b.includes(' '+sing(x)+' '))return al}return null}
+const NUMW={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,meia:.5,meio:.5};
+function qtd(q,a){let m=q.match(/(\d+[.,]?\d*)\s*(kg|quilos?|gramas?|gr|g|ml|litros?|l)\b/);
+ if(m){const v=num(m[1]);return{g:/^(kg|quilo|litro|l$)/.test(m[2])?v*1000:v}}
+ m=q.match(/(\d+[.,]?\d*)/);let n=m?num(m[1]):0;if(!n)for(const w in NUMW)if((' '+q+' ').includes(' '+w+' ')){n=NUMW[w];break}
+ if(n){if(a.ug)return{g:n*a.ug,u:n};return{g:n>=20?n:n*100}}
+ return a.ug?{g:a.ug,u:1}:{g:100}}
+const porcao=(a,qt)=>qt.u?dec(qt.u)+' × '+a.un+' ('+nf(qt.g)+' g)':nf(qt.g)+' g';
+const DIASN=['domingo','segunda','terca','quarta','quinta','sexta','sabado'],DIASB=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const ultimos=n=>{const r=[];for(let i=n-1;i>=0;i--){const d=addD(NOW,-i);r.push(S.dias[iso(d)]||{d:iso(d)})}return r};
+const media=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const cap=s=>{s=String(s).trim().replace(/[.?!]+$/,'');return s.charAt(0).toUpperCase()+s.slice(1)};
+let pend=null;
+function aplica(){gravar();nativo();render()}
+function achaEx(x){const c=C();for(const k in c.W){const i=c.W[k].e.findIndex(e=>{const n=nz(e[0]);return n===x||n.includes(x)||(x.length>4&&x.includes(n))});if(i>=0)return[k,i]}return null}
+function achaRef(q){return/almoc/.test(q)?'almoco':/jant/.test(q)?'janta':/lanch/.test(q)?'lanche':/cafe da manha|desjejum/.test(q)?'cafe':null}
+function achaAtiv(q){const c=C();if(/\b(bike|bicicleta|pedal)/.test(q))return'K';if(/caminhada/.test(q))return'L';if(/descanso|folga|livre/.test(q))return'R';
+ const m=q.match(/treino ([a-c])\b/);if(m&&c.W[m[1].toUpperCase()])return m[1].toUpperCase();
+ for(const k in c.W)if((' '+q+' ').includes(' '+nz(c.W[k].c)+' ')||(nz(c.W[k].c)==='perna'&&/pernas?/.test(q)))return k;return null}
+const nomeAtiv=k=>k==='K'?'Bike':k==='L'?'Caminhada longa':k==='R'?'Descanso':(C().W[k]||{}).c||k;
+
+const KB=[
+[/dor no peito|falta de ar|desmai|tontura forte|palpita|formigamento no braco/,'Para o treino agora. Dor no peito, falta de ar fora do normal, tontura forte ou desmaio não são coisa para resolver por aplicativo: procure atendimento médico. Se for forte ou súbito, ligue 192.'],
+[/ovo.*colesterol|colesterol.*ovo|quantos ovos/,'Para a maioria das pessoas, ovo todo dia não é problema; o que pesa mais no colesterol é o conjunto da alimentação. Se você já tem colesterol alto, combine a quantidade com o médico.'],
+[/gravid|gestante|amament/,'Na gravidez e na amamentação não se faz corte de calorias por conta própria. Treino e dieta devem seguir a orientação do obstetra. Em Ajustes o app já desliga a meta de peso nesse caso.'],
+[/pressao alta|hipertens|diabet|colesterol|remedio|medicament|cirurgia|hernia/,'Isso pede acompanhamento médico. Eu ajudo com treino, comida e rotina, mas condição de saúde e remédio quem ajusta é o seu médico. Vale levar para ele o plano que está no app.'],
+[/dor (no|na|nas|nos) (joelho|ombro|coluna|lombar|costas|cotovelo|punho|quadril|tornozelo)|lesao|lesion|machuqu|torci|estal/,'Dor em articulação ou dor aguda não se treina por cima. Pare o exercício que dói, troque por um que não incomode e, se durar mais de alguns dias ou limitar o movimento, procure um ortopedista ou fisioterapeuta. Dor muscular de treino é difusa e melhora em 2 a 3 dias; dor de lesão é pontual e piora com o movimento.'],
+[/dor muscular|dolorido|dolorida|quebrado do treino|dor pos treino|musculo doendo/,'Dor muscular 1 a 2 dias depois do treino é normal, ainda mais no começo. Não precisa parar: treine outro grupo, caminhe, durma bem e beba água. Ela diminui conforme o corpo acostuma.'],
+[/descans\w* entre (as )?series|intervalo entre|quanto tempo (de )?descans/,'Entre séries: 60 a 90 segundos na maioria dos exercícios. Nos pesados de perna e no supino, pode ir a 2 minutos. Use o cronômetro da pulseira para não virar conversa.'],
+[/subir (a )?carga|aumentar (a )?carga|aumentar (o )?peso|progress|quando aumento/,'Regra simples: fechou o máximo de repetições em todas as séries, com boa execução, duas vezes seguidas? Suba de 2 a 5% na próxima. Anote a carga no campo kg de cada exercício para ter o que bater.'],
+[/perdi (um|o) (dia|treino)|faltei|nao treinei|pulei (o )?treino|furei/,'Perdeu um dia, não perdeu a semana. Não tente compensar dobrando: faça o treino que faltou no próximo dia livre ou simplesmente siga a sequência. O que emagrece é a soma das semanas, não um dia.'],
+[/aquec/,'Aqueça 5 minutos leve (bike ou caminhada) e faça 1 ou 2 séries do primeiro exercício com metade da carga. É o suficiente para proteger a articulação e render mais.'],
+[/along/,'Alongamento leve depois do treino ou à noite ajuda na mobilidade. Antes do treino pesado, prefira aquecer com o próprio movimento; alongar forte antes pode tirar força.'],
+[/cardio antes|cardio depois|aerobico antes|aerobico depois|bike antes|bike depois/,'Musculação primeiro, cardio depois. Assim você chega com força nos exercícios que mais preservam músculo. Se for em dias separados, melhor ainda, como já está no seu plano.'],
+[/em jejum|treinar sem comer/,'Treinar em jejum não queima mais gordura no fim do dia; o que manda é o total de calorias. Se você rende bem assim, pode. Se fica tonto ou fraco, coma algo leve antes, como uma banana.'],
+[/pre treino|antes do treino|comer antes/,'De 1 a 2 horas antes: carboidrato fácil com um pouco de proteína. No seu plano, o pão com ovo ou a banana do lanche servem bem. Café 30 minutos antes ajuda no pique.'],
+[/pos treino|depois do treino|comer depois/,'Depois do treino, faça a próxima refeição do plano normalmente. Não existe janela mágica de 30 minutos: o que importa é bater a proteína do dia.'],
+[/quanta proteina|proteina por dia|quanto de proteina/,'Para emagrecer preservando músculo, algo entre 1,6 e 2,2 g de proteína por quilo do peso que você quer ter. O plano do app já foi montado nessa faixa; veja o total na aba Dieta.'],
+[/whey/,'Whey é só proteína prática, não é obrigatório. Vale quando falta proteína no dia ou no lugar de um lanche ruim. Uma dose tem cerca de 120 kcal e 24 g de proteína.'],
+[/creatina/,'Creatina é o suplemento com mais evidência para força: 3 a 5 g por dia, todo dia, em qualquer horário. Pode subir 1 kg na balança por reter água no músculo, e isso não é gordura. Se tiver problema renal, fale com o médico antes.'],
+[/suplement|termogenic|queimador/,'O que resolve é déficit de calorias, proteína, treino e sono. Dos suplementos, creatina e whey têm utilidade real. Termogênico e queimador mexem quase nada e podem atrapalhar o sono.'],
+[/quanta agua|agua por dia|beber agua|hidrata/,'Uma boa referência é 35 ml por quilo de peso por dia, mais em dia quente ou de treino. Água ajuda na fome e no rendimento. O cartão de água mostra se você está atrasado para o horário.'],
+[/alcool|cerveja|beber no fim|vinho|caipirinha|bebida alcool/,'Álcool tem caloria e ainda derruba o sono e a fome do dia seguinte. Se for beber, decida antes quantas, intercale com água e conte as calorias. Uma lata de cerveja tem cerca de 145 kcal.'],
+[/vontade de doce|doce depois|compuls|belisc|ansiedade de comer/,'Vontade de doce costuma ser fome mal resolvida, sono ruim ou hábito de horário. Primeiro: bateu a proteína e a água do dia? Depois, uma fruta ou um quadradinho de chocolate amargo dentro das calorias. Proibir tudo costuma acabar em exagero.'],
+[/refeicao livre|dia do lixo|cheat|churrasco|rodizio|aniversario|festa|fim de semana/,'Refeição livre cabe, dia livre inteiro atrapalha. Vá para o evento com a proteína do dia em dia, comece pelo prato de carne e salada, escolha o que realmente vale a pena e volte ao plano na refeição seguinte. Sem compensar com jejum.'],
+[/fome (a|de) noite|fome antes de dormir|ataco a geladeira/,'Fome à noite quase sempre é pouca comida durante o dia ou janta fraca em proteína. Confira se fez as refeições do plano. Se ainda assim apertar: ovo, iogurte ou fruta, e cama.'],
+[/comer fora|restaurante|buffet|self service|ifood|delivery/,'Fora de casa: metade do prato de salada e legumes, um quarto de proteína magra, um quarto de arroz e feijão. Evite fritura e molho branco. No delivery, grelhado com acompanhamento simples ganha de qualquer combo.'],
+[/jantar tarde|comer tarde|comer a noite engorda/,'O horário não engorda; o total do dia, sim. Jantar tarde só atrapalha se piorar o seu sono. Se for o caso, faça a janta mais leve e mais cedo quando der.'],
+[/refrigerante zero|adocante|zero acucar/,'Refrigerante zero e adoçante não têm calorias relevantes e ajudam a trocar a versão com açúcar. Só não deixe virar substituto da água.'],
+[/\bcafe\b|cafeina/,'Café sem açúcar é praticamente zero caloria e ajuda no treino. Evite depois do meio da tarde se o seu sono anda curto.'],
+[/jejum intermitente/,'Jejum intermitente funciona quando ajuda a comer menos no total, não por mágica. Se a sua rotina de 3 a 4 refeições está encaixando, não precisa mudar.'],
+[/deficit|quantas calorias (devo|preciso)|calorias para emagrecer/,'O plano tira cerca de 20% do que você gasta por dia, o que dá perto de meio quilo por semana. Cortar mais que isso aumenta a fome, derruba o treino e leva músculo embora.'],
+[/pao engorda|carboidrato engorda|cortar carbo|low carb|carbo a noite/,'Pão e carboidrato não engordam por si; excesso de calorias engorda. O seu plano tem pão, arroz e feijão na medida certa. Cortar tudo costuma derrubar o treino e terminar em exagero.'],
+[/fruta engorda|fruta tem acucar|frutose/,'Fruta inteira tem fibra, água e poucas calorias. De 2 a 3 porções por dia cabem bem. O problema é suco em volume e fruta por cima de um dia já estourado.'],
+[/marmita|congelar|preparar a semana|validade/,'Cozinhe tudo num dia, pese por marmita como está na aba Dieta e guarde: até 3 dias na geladeira, o resto no congelador. Salada crua e azeite entram só na hora de comer.'],
+[/viagem|viajando|hotel|estrada/,'Em viagem, simplifique: mantenha a proteína em toda refeição, ande bastante para bater os passos e treine no que tiver. Dois ou três dias fora do ideal não desfazem semanas de trabalho.'],
+[/bike ou caminhada|caminhada ou bike|qual queima mais|melhor aerobico/,'O melhor é o que você repete. Em 30 minutos, bike em ritmo firme gasta um pouco mais que caminhada, mas a caminhada soma passos ao longo do dia. No seu plano as duas se completam.'],
+[/por que (8|10)|quantos passos|passos por dia/,'Passos contam porque somam gasto sem cansar para o treino. 8 mil por dia já fazem diferença grande; depois de 4 semanas firmes, vale subir para 10 mil.'],
+[/balanca subiu|peso subiu|engordei|peso aumentou/,'O peso oscila até 1 ou 2 kg de um dia para o outro por água, sal, intestino e carboidrato. Olhe a média da semana, não um dia. Se a média ficar parada por 2 a 3 semanas, aí sim a gente ajusta.'],
+[/plato|estagn|peso parou|nao emagreco|parei de emagrecer|peso travou/,'Peso parado por 2 a 3 semanas: primeiro confira se está pesando a comida e marcando tudo, incluindo fim de semana e bebida. Depois veja passos e sono. Se estiver tudo certo, reduza uns 100 a 150 kcal do carboidrato ou suba 2 mil passos.'],
+[/barriga|gordura localizada|perder pochete|abdominal emagrece/,'Não dá para escolher de onde a gordura sai. Abdominal fortalece, mas quem seca a barriga é o déficit mantido por meses. Ela costuma ser a última a ir, então não julgue o progresso só por ela.'],
+[/medidas|foto|como medir progresso/,'Além da balança, tire foto de frente, lado e costas e meça a cintura a cada 2 semanas, no mesmo horário. Muitas vezes a cintura diminui antes do peso.'],
+[/dormir melhor|melhorar (o )?sono|insonia|nao consigo dormir/,'Sono: horário fixo para deitar e levantar, quarto escuro e fresco, tela desligada 30 minutos antes, café só até o meio da tarde e nada de treino pesado em cima da hora. Dormir pouco aumenta a fome no dia seguinte.'],
+[/estress|ansios|ansiedade|sobrecarreg/,'Estresse alto puxa comida e derruba o sono. O que mais ajuda é o básico: caminhada diária, treino, sono em dia e uma coisa por vez. Se estiver pesado por semanas, conversar com um psicólogo é investimento, não fraqueza.'],
+[/habito|disciplina|constancia|rotina|foco|procrastin/,'Disciplina é decidir antes. Deixe a roupa do treino separada, a marmita pronta e o horário marcado. Regra dos dois dias: nunca falhe duas vezes seguidas. E comece pelo menor passo possível quando não quiser começar.'],
+[/errei a dieta|sai da dieta|furei a dieta|exagerei|comi demais|recai/,'Um exagero não desfaz o processo; desistir por causa dele, sim. Não compense com jejum nem castigo. Beba água, faça a próxima refeição do plano e siga. O dia ainda pode fechar com passos e treino.'],
+[/quanto tempo|quando vejo resultado|demora/,'As primeiras mudanças aparecem em 3 a 4 semanas: roupa mais folgada, mais fôlego. Resultado visível para os outros costuma vir perto de 8 a 12 semanas. A previsão para a sua meta está na aba Evolução.'],
+[/quantas vezes|quantos dias de treino|treinar todo dia/,'De 3 a 4 treinos de musculação por semana, com cardio leve e passos nos outros dias, é o ponto certo para emagrecer sem se quebrar. Descanso também constrói.'],
+];
+
+function resumoDia(){const o=dia(HOJE),g=G(),T=tot(C().meals)[0],kc=refK(o),w=atv(C().week[NOW.getDay()]);
+ return['Passos: '+nf(o.passos||0)+' de '+nf(g.passos)+(o.passos>=g.passos?' (batida)':', faltam '+nf(g.passos-(o.passos||0))),
+ 'Água: '+nf(AG(o))+' de '+nf(g.agua)+' ml'+(AG(o)>=g.agua?' (batida)':', faltam '+nf(g.agua-AG(o))),
+ 'Calorias: '+nf(kc)+' de '+nf(T)+' kcal marcadas',
+ 'Sono: '+(o.sono?dec(o.sono)+' h':'sem registro'),
+ 'Atividade: '+w.n.split(' · ').pop()+(o.ativ?' (feita)':' (pendente)'),
+ 'Energia do dia: '+xp(o)+'/100'].join('\n')}
+
+function responder(q0){
+ const q=nz(q0),c=C(),p=P(),g=G(),o=dia(HOJE),duro=c.tom==='cobrador',T=tot(c.meals)[0];let m;
+ if(!q)return'Pode perguntar.';
+ if(/me matar|suicid|tirar minha vida|nao aguento mais viver|quero morrer|sumir de vez/.test(q))return'Fico preocupado com o que você escreveu. Isso é maior que treino e dieta, e você não precisa passar por isso sozinho. Fale agora com alguém de confiança ou ligue para o CVV no 188, que atende 24 horas e de graça. Se houver risco imediato, ligue 192.';
+ if(pend){if(/^(sim|confirma|confirmar|pode|isso|ok|manda|faz|claro|s)\b/.test(q)){const f=pend;pend=null;f.fn();aplica();return'Feito: '+f.txt+'.'}
+  if(/^(nao|cancela|cancelar|deixa|esquece|n)\b/.test(q)){pend=null;return'Cancelado. Nada mudou.'}pend=null}
+ const confirma=(txt,fn)=>{pend={txt,fn};return'Vou fazer isto: '+txt+'. Confirma?'};
+ if(/o que voce (faz|sabe)|ajuda|como funciona|comandos|o que posso (perguntar|pedir)/.test(q))return'Eu respondo e também mexo no app. Exemplos:\n• Comida: "calorias de 2 ovos", "150 g de arroz", "comi 2 fatias de pizza"\n• Seus números: "como estou hoje", "como foi meu sono", "quanto falta", "resumo da semana"\n• Registrar: "bebi 500 ml", "pesei 94,2", "treinei", "almocei"\n• Mudar o plano: "meta de passos 10 mil", "troca stiff por mesa flexora", "coloca bike na sexta", "troca arroz por batata no almoço", "tom calmo", "tema floresta"\n• Dúvidas de treino, dieta, sono e disciplina\n• "me motiva"';
+ if(/(desfaz|apaga|remove|tira)\w*.*(extra|ultima comida|ultimo registro)/.test(q)){if(o.extras&&o.extras.length){const x=o.extras.pop();aplica();return'Removi o extra: '+x.n+' ('+nf(x.k)+' kcal).'}return'Não há extra registrado hoje.'}
+ // registrar água
+ if(/\bagua\b/.test(q)&&!/agua de coco|agua com gas|quant|como |agua por dia|meta/.test(q)&&/(bebi|tomei|registr|adicion|marca|soma|mais|\d)/.test(q)){
+  let ml=250;if(m=q.match(/(\d+[.,]?\d*)\s*(ml|litros?|l)\b/))ml=m[2]==='ml'?num(m[1]):num(m[1])*1000;else if(m=q.match(/(\d+|um|uma|dois|duas|tres|meio|meia)\s*(copos?|garraf\w*)/))ml=(NUMW[m[1]]||num(m[1]))*(/copo/.test(m[2])?250:500);
+  ml=Math.min(5000,Math.round(ml));o.agua=(Number(o.agua)||0)+ml;aplica();const f=g.agua-AG(o);return'Registrei '+nf(ml)+' ml. '+(f>0?'Total de hoje: '+nf(AG(o))+' ml, faltam '+nf(f)+'.':'Meta de água batida: '+nf(AG(o))+' ml.')}
+ if((m=q.match(/(?:pesei|meu peso (?:e|hoje|agora|esta|ta)|(?:estou|to) pesando|peso de hoje)\D{0,12}(\d{2,3}[.,]?\d*)/))){const v=num(m[1]);if(v>=30&&v<=300){S.pesos[HOJE]=v;aplica();return'Peso registrado: '+dec(v)+' kg. '+(v<p.peso0?'Já foram '+dec(p.peso0-v)+' kg desde o início.':'')+(p.meta&&v>p.meta?' Faltam '+dec(v-p.meta)+' kg para a meta.':'')}}
+ if((m=q.match(/dormi\s*(\d+[.,]?\d*)\s*(?:horas?|hrs?|h)?(?:\s*e\s*(meia|\d+))?/))){let v=num(m[1]);if(m[2])v+=m[2]==='meia'?.5:num(m[2])/60;if(v>0&&v<=16){o.sono=Math.round(v*10)/10;aplica();return'Sono registrado: '+dec(o.sono)+' h. '+(o.sono>=g.sono?'Boa noite de sono.':'Ficou abaixo da meta de '+dec(g.sono)+' h. Hoje vale deitar mais cedo.')}}
+ if((m=q.match(/(?:dei|fiz|andei|caminhei)\s*(\d[\d.]*)\s*(mil)?\s*passos/))){const v=Math.round(num(m[1].replace(/\./g,''))*(m[2]?1000:1));o.passos=v;aplica();return'Passos de hoje: '+nf(v)+'. '+(v>=g.passos?'Meta batida.':'Faltam '+nf(g.passos-v)+'.')}
+ if(/(^|\s)(treinei|pedalei|caminhei)\b|fiz (o|a) (treino|bike|caminhada|atividade)|terminei o treino|conclui (o treino|a atividade)|treino feito/.test(q)){o.ativ=true;aplica();return'Atividade de hoje marcada como feita. '+(p.filho?'É isso que ele vai ver você fazendo.':'Mais um dia honrado.')+' Energia do dia: '+xp(o)+'/100.'}
+ // mudanças no app
+ if((m=q.match(/meta (?:de |do |da |diaria de )?(passos|agua|sono|peso)\D*(\d+[.,]?\d*)\s*(mil|k\b|litros?|l\b|ml|kg|h\b|horas?)?/))){let v=num(m[2]);const u=m[3]||'';
+  if(m[1]==='passos'){if(/mil|k/.test(u)||v<100)v*=1000;v=Math.round(v);return confirma('meta de passos para '+nf(v)+' por dia',()=>{g.passos=v})}
+  if(m[1]==='agua'){if(/l/.test(u)&&u!=='ml'||v<20)v*=1000;v=Math.round(v);return confirma('meta de água para '+nf(v)+' ml por dia',()=>{g.agua=v})}
+  if(m[1]==='sono')return confirma('meta de sono para '+dec(v)+' h',()=>{g.sono=v});
+  if(v>=35&&v<=250)return confirma('meta de peso para '+dec(v)+' kg',()=>{p.meta=v})}
+ if(/\b(tema|visual|cor|cores|aparencia)\b/.test(q)){const t=/noite|indigo|azul/.test(q)?'noite':/brasa|laranja/.test(q)?'brasa':/floresta|verde/.test(q)?'floresta':/\bdia\b|claro|branco/.test(q)?'dia':null;if(t){c.tema=t;aplica();return'Visual trocado para '+TEMAS[t][0]+'.'}return'Tenho 4 visuais: noite, brasa, floresta e dia claro. Diga, por exemplo, "tema floresta".'}
+ if(/pega leve|mais leve comigo|menos cobranca|tom calmo|modo calmo/.test(q)){c.tom='calmo';aplica();return'Combinado, tom calmo. Continuo do seu lado, só com menos cobrança.'}
+ if(/me cobra|mais duro|mais cobrador|pega pesado|tom cobrador|modo cobrador/.test(q)){c.tom='cobrador';aplica();return'Tom cobrador ligado. Daqui para a frente, sem desculpa.'}
+ if((m=q0.match(/(?:meu filho|minha filha|o beb[eê]|nosso filho|nossa filha)[^.]*?(?:se chama|vai se chamar|vai chamar|o nome (?:é|e|vai ser))\s+([A-Za-zÀ-ú]+)/i))){p.filhoNome=cap(m[1]);p.filho=true;aplica();return p.filhoNome+'. Nome bonito. A partir de agora as frases e os lembretes falam dele pelo nome.'}
+ if(/lembrete|notifica/.test(q)){
+  if(/deslig|para de|tira|sem lembrete/.test(q))return confirma('desligar todos os lembretes',()=>{c.lemb.forEach(l=>l.on=false)});
+  if(/\blig/.test(q)&&!/\d/.test(q))return confirma('ligar todos os lembretes',()=>{c.lemb.forEach(l=>l.on=true)});
+  const ts=[...q.matchAll(/(\d{1,2})\s*(?::|h)\s*(\d{2})?/g)].map(x=>String(Math.min(23,+x[1])).padStart(2,'0')+':'+(x[2]||'00'));
+  if(ts.length){const novo=ts[ts.length-1];let i=0;if(ts.length>1){const j=c.lemb.findIndex(l=>l.h===ts[0]);if(j>=0)i=j}else{const mn=t=>+t.slice(0,2)*60+ +t.slice(3);let best=1e9;c.lemb.forEach((l,j)=>{const d=Math.abs(mn(l.h)-mn(novo));if(d<best){best=d;i=j}})}
+   return confirma('lembrete das '+c.lemb[i].h+' passa para '+novo,()=>{c.lemb[i].h=novo;c.lemb[i].on=true})}
+  return'Seus lembretes: '+c.lemb.map(l=>l.h+(l.on?'':' (desligado)')).join(', ')+'. Diga, por exemplo, "muda o lembrete das 7:30 para 6:45" ou "desliga os lembretes".'}
+ const ds=DIASN.map((d,i)=>[(' '+q+' ').search(new RegExp('\\b'+d)),i]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ if(ds.length&&/(coloca|bota|muda|troca|passa|quero|inverte|deixa|poe)/.test(q)){const a=achaAtiv(q);
+  if(ds.length>=2&&!a)return confirma('trocar '+DIASB[ds[0]]+' com '+DIASB[ds[1]]+' ('+nomeAtiv(c.week[ds[0]])+' e '+nomeAtiv(c.week[ds[1]])+')',()=>{const t=c.week[ds[0]];c.week[ds[0]]=c.week[ds[1]];c.week[ds[1]]=t});
+  if(a){const d=ds[ds.length-1];return confirma(DIASB[d]+' vira '+nomeAtiv(a)+' (antes era '+nomeAtiv(c.week[d])+')',()=>{c.week[d]=a})}}
+ if((m=q0.toLowerCase().match(/troc\w*\s+(?:o |a |os |as )?(.+?)\s+(?:por|pelo|pela)\s+(.+)/))){const x=nz(m[1]),yr=m[2].replace(/\s+(?:no|na|do|da)\s+(?:almo[cç]o|janta\w*|lanche|caf[eé].*)$/,''),y=nz(yr),fa=achaAlim(x),fb=achaAlim(y),ref=achaRef(q);
+  if(fa&&fb){const ms=c.meals.filter(r=>(!ref||r.id===ref)&&r.i.some(i=>i[0]===fa.k));if(!ms.length)return fa.n+' não está '+(ref?'nessa refeição':'no seu plano')+'. Veja a aba Dieta.';
+   return confirma('trocar '+fa.n+' por '+fb.n+' em '+ms.map(r=>r.n.toLowerCase()).join(' e ')+', ajustando os gramas para manter as calorias',()=>ms.forEach(r=>r.i.forEach(i=>{if(i[0]===fa.k){const kc=mac(i)[0];i[0]=fb.k;i[1]=Math.max(5,Math.round(kc/fb.kc*100/5)*5)}})))}
+  const e=achaEx(x);if(e)return confirma('no '+c.W[e[0]].n.split(' · ')[0]+', trocar '+c.W[e[0]].e[e[1]][0]+' por '+cap(yr),()=>{c.W[e[0]].e[e[1]][0]=cap(yr)});
+  return'Não achei "'+m[1]+'" nem no seu treino nem na sua dieta. Confira o nome na aba Treino ou Dieta.'}
+ if((m=q0.toLowerCase().match(/(?:tira|tire|remove|remova|exclui)\w*\s+(?:o |a )?(.+?)(?:\s+d[oa] treino.*)?$/))&&!/lembrete|extra/.test(q)){const e=achaEx(nz(m[1]));if(e)return confirma('remover '+c.W[e[0]].e[e[1]][0]+' do '+c.W[e[0]].n.split(' · ')[0],()=>{c.W[e[0]].e.splice(e[1],1)})}
+ if((m=q0.toLowerCase().match(/(?:adiciona|adicione|inclui|inclua|coloca|bota|acrescenta)\w*\s+(.+?)\s+(?:no|na|ao)\s+(?:treino\s+(?:de\s+)?)?(a|b|c|push|pull|pernas?)\b/))){const k=achaAtiv('treino '+nz(m[2]))||achaAtiv(nz(m[2]));if(k&&c.W[k])return confirma('adicionar '+cap(m[1])+' (3×10 a 12) no '+c.W[k].n.split(' · ')[0],()=>{c.W[k].e.push([cap(m[1]),'3×10 a 12'])})}
+ if((m=q.match(/(?:aumenta|diminui|muda|coloca|deixa|reduz)\w*\s+(?:o |a )?(.+?)\s+(?:para|pra|em)\s+(\d+)\s*(?:g|gramas)/))){const fa=achaAlim(m[1]),ref=achaRef(q),v=+m[2];if(fa){const ms=c.meals.filter(r=>(!ref||r.id===ref)&&r.i.some(i=>i[0]===fa.k));if(ms.length)return confirma(fa.n+' passa para '+v+' g em '+ms.map(r=>r.n.toLowerCase()).join(' e '),()=>ms.forEach(r=>r.i.forEach(i=>{if(i[0]===fa.k)i[1]=v})))}}
+ // comida
+ const al0=achaAlim(q),ref=achaRef(q),al=al0&&al0.k==='cafe'&&/cafe da manha/.test(q)?null:al0,comeu=/(^|\s)(comi|bebi|tomei|almocei|jantei|lanchei|mandei|devorei)\b/.test(q);
+ if(comeu&&al&&al.k!=='cafe'){const qt=qtd(q,al),kc=al.kc*qt.g/100;(o.extras=o.extras||[]).push({n:al.n+' '+porcao(al,qt),k:Math.round(kc)});aplica();const r=T-refK(o);
+  return'Anotei como extra: '+al.n+', '+porcao(al,qt)+', '+nf(kc)+' kcal. '+(r>=0?'Restam '+nf(r)+' kcal hoje.':'Você passou '+nf(-r)+' kcal da meta de hoje. '+(duro?'Fecha o dia com passos e água, e amanhã volta ao plano.':'Acontece. Amanhã é plano normal.'))+'\nSe errei, diga "apaga o último extra".'}
+ if(ref&&/(comi|fiz|tomei|marquei|marca|almocei|jantei|lanchei|ja)/.test(q)&&!al){o.ref[ref]=true;aplica();const r=c.meals.find(x=>x.id===ref);return'Marquei: '+(r?r.n.toLowerCase():'refeição')+'. Hoje: '+nf(refK(o))+' de '+nf(T)+' kcal.'}
+ if(/(treino|atividade|exercicios?) (de |do |da |para |pra )?(hoje|amanha)|(hoje|amanha).*(treino|atividade)|qual (e )?(o )?meu treino|que treino/.test(q)||ds.length&&/treino/.test(q)){const d=ds.length?ds[0]:(NOW.getDay()+(/amanha/.test(q)?1:0))%7,w=atv(c.week[d]);
+  return DIASB[d]+': '+w.n+'.\n'+(w.e?w.e.map((e,i)=>(i+1)+'. '+e[0]+' · '+e[1]).join('\n'):w.t.replace(/<[^>]+>/g,''))}
+ if(ref&&/(o que|qual|quais|como e|cardapio|tem no|quanto)/.test(q)||/(cardapio|dieta de hoje|o que (eu )?como|minha dieta)/.test(q)){const ms=ref?c.meals.filter(r=>r.id===ref):c.meals;
+  return ms.map(r=>r.n+' ('+nf(sum(r)[0])+' kcal): '+r.i.map(i=>i[1]+' g de '+(F[i[0]]||F.leg)[0].toLowerCase()).join(', ')).join('\n')+(ref?'':'\nTotal: '+nf(T)+' kcal.')}
+ if(al){const qt=qtd(q,al),k=qt.g/100,kc=al.kc*k,r=T-refK(o);let t=al.n+', '+porcao(al,qt)+': '+nf(kc)+' kcal, '+dec(al.p*k)+' g de proteína, '+dec(al.c*k)+' g de carbo e '+dec(al.g*k)+' g de gordura. É '+Math.round(kc/T*100)+'% da sua meta do dia ('+nf(T)+' kcal)'+(r>0?', e hoje ainda restam '+nf(r)+' kcal.':'.');
+  if(/(posso|pode|devo|faz mal|engorda|atrapalha|vale)/.test(q)){const kb=KB.find(x=>x[0].test(q));t+='\n'+(kb?kb[1]:kc<=r?'Cabe no dia. Se comer, diga "comi '+al.n.toLowerCase()+'" que eu anoto.':'Do jeito que o dia está, estoura a meta. Dá para encaixar tirando de outra refeição ou deixando para um dia com mais folga.')}
+  return t+'\nValores médios de tabela.'}
+ // números
+ const sem=ultimos(7),kb0=KB.find(x=>x[0].test(q));
+ if(kb0&&!/\b(meu|minha|meus|minhas|hoje|ontem|semana|estou|to|tou)\b/.test(q))return kb0[1];
+ if(/quanto falta|o que falta|falta (o que|muito)|faltam/.test(q))return'Para fechar hoje:\n'+resumoDia();
+ if(/resumo|como (eu )?(estou|to|tou|fui|foi (o|a) (meu|minha))|minha semana|meu dia|relatorio|desempenho|meu progresso/.test(q)&&!/sono|agua|passo|peso/.test(q)){
+  const dp=sem.filter(d=>d.passos),ds2=sem.filter(d=>d.sono),ok=sem.filter(d=>xp(d)>=60).length;
+  return'Hoje:\n'+resumoDia()+'\n\nÚltimos 7 dias:\nPassos: média de '+nf(media(dp.map(d=>+d.passos)))+', meta batida em '+dp.filter(d=>d.passos>=g.passos).length+' dias\nÁgua: meta batida em '+sem.filter(d=>AG(d)>=g.agua).length+' dias\nSono: '+(ds2.length?'média de '+dec(media(ds2.map(d=>+d.sono)))+' h':'sem registro')+'\nDias bons (60 pontos ou mais): '+ok+' de 7\n\n'+(ok>=5?'Semana forte. Mantém.':ok>=3?'Semana na média. '+(duro?'Você consegue mais que isso.':'Dá para subir um degrau.'):duro?'Semana fraca. Não é isso que você prometeu. Hoje recomeça.':'Semana abaixo do que você quer. Hoje é um bom dia para retomar.')}
+ if(/sono|dormi|dormindo|dorm/.test(q)){const v=sem.filter(d=>d.sono).map(d=>+d.sono);if(!v.length)return'Ainda não tenho registro de sono. Use a pulseira para dormir e sincronize, ou diga "dormi 7 horas".';const a=media(v);
+  return'Sono de hoje: '+(o.sono?dec(o.sono)+' h':'sem registro')+'. Média dos últimos dias: '+dec(a)+' h em '+v.length+(v.length===1?' noite':' noites')+', '+v.filter(x=>x>=g.sono).length+' dentro da meta de '+dec(g.sono)+' h.\n'+(a<g.sono-.25?'Está curto. Sono ruim aumenta a fome e derruba o treino. Hoje: tela desligada 30 minutos antes e horário fixo para deitar.':'Está em bom nível. Sono em dia segura a fome e ajuda a emagrecer.')}
+ if(/passo|andei|caminh/.test(q)){const v=sem.filter(d=>d.passos).map(d=>+d.passos),on=S.dias[iso(addD(NOW,-1))]||{};
+  return'Passos hoje: '+nf(o.passos||0)+' de '+nf(g.passos)+'. Ontem: '+nf(on.passos||0)+'. Média de 7 dias: '+nf(media(v))+', meta batida em '+v.filter(x=>x>=g.passos).length+' dias.'+(o.passos<g.passos?'\nFaltam '+nf(g.passos-(o.passos||0))+': uns '+Math.ceil((g.passos-(o.passos||0))/100)+' minutos de caminhada.':'')}
+ if(/\bagua\b|hidrat/.test(q)){const kb=KB.find(x=>x[0].test(q));if(kb&&/quanta|por dia|beber/.test(q))return kb[1]+' A sua meta no app é '+nf(g.agua)+' ml.';
+  return'Água hoje: '+nf(AG(o))+' de '+nf(g.agua)+' ml. Nos últimos 7 dias, meta batida em '+sem.filter(d=>AG(d)>=g.agua).length+'.'+(AG(o)<g.agua?'\nFaltam '+nf(g.agua-AG(o))+' ml, cerca de '+Math.ceil((g.agua-AG(o))/250)+' copos.':'')}
+ if(/bpm|batimento|cardiac|coracao|frequencia/.test(q))return S.band&&S.band.bpm!=null?'Batimento médio de hoje, pela pulseira: '+S.band.bpm+' bpm. Em repouso, o comum fica entre 60 e 100; com treino em dia tende a baixar.':'Ainda não recebi batimento da pulseira hoje. Toque no selo da pulseira na tela Hoje para sincronizar.';
+ if(/gastei|gasto|queimei|calorias gastas/.test(q))return S.band&&S.band.kcal!=null?'Pela pulseira, você gastou '+nf(S.band.kcal)+' kcal hoje até agora. Marcadas como comidas: '+nf(refK(o))+' kcal. Saldo: '+nf(refK(o)-S.band.kcal)+' kcal.':'Ainda não recebi o gasto da pulseira hoje. Sincronize na tela Hoje.';
+ if(/peso|emagrec|balanca|quilos|meta|previs|quando chego/.test(q)){const ks=Object.keys(S.pesos).sort(),at=ks.length?+S.pesos[ks[ks.length-1]]:p.peso0;let ritmo=p.ritmo||.5,real='';
+  if(ks.length>=2){const d0=new Date(ks[0]+'T12:00'),d1=new Date(ks[ks.length-1]+'T12:00'),se=(d1-d0)/6048e5;if(se>=1){const r=(+S.pesos[ks[0]]-at)/se;real=' Ritmo real até aqui: '+dec(r)+' kg por semana.';if(r>.05)ritmo=r}}
+  if(p.gest||!(p.meta>0))return'Peso atual: '+dec(at)+' kg.';const f=Math.max(0,at-p.meta);
+  return'Peso atual: '+dec(at)+' kg. Início: '+dec(p.peso0)+' kg'+(at<p.peso0?', já foram '+dec(p.peso0-at)+' kg':'')+'. Meta: '+dec(p.meta)+' kg, faltam '+dec(f)+' kg.'+real+(f?' Nesse ritmo, você chega em '+addD(NOW,Math.round(f/ritmo*7)).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})+'.':' Meta alcançada.')+(ks.length<2?'\nPese-se uma vez por semana, em jejum, e me diga "pesei X" para eu acompanhar.':'')}
+ if(/caloria|kcal/.test(q))return'Seu plano tem '+nf(T)+' kcal por dia. Hoje você marcou '+nf(refK(o))+' kcal'+(o.extras&&o.extras.length?', incluindo '+o.extras.length+' extra(s)':'')+', restam '+nf(Math.max(0,T-refK(o)))+'.'+(S.band&&S.band.kcal!=null?' Gasto pela pulseira até agora: '+nf(S.band.kcal)+' kcal.':'');
+ if(/ponto|energia|sequencia|patente|nivel|rank/.test(q)){const pts=Object.values(S.dias).reduce((a,d)=>a+xp(d),0);let r=0;RANKS.forEach((x,i)=>{if(pts>=x[0])r=i});return'Energia de hoje: '+xp(o)+'/100. Total: '+nf(pts)+' pontos, patente '+RANKS[r][1]+'.'+(RANKS[r+1]?' Faltam '+nf(RANKS[r+1][0]-pts)+' para '+RANKS[r+1][1]+'.':'')}
+ if(/pulseira|sincroniz|diagnost/.test(q))return'Última leitura da pulseira: '+(S.dbg||'ainda não sincronizou')+'. Para atualizar, toque no selo da pulseira na tela Hoje.';
+ const kb=KB.find(x=>x[0].test(q));if(kb)return kb[1];
+ if(/motiv|desanim|sem vontade|preguic|cansad|desist|nao quero|nao consigo|fraquej|forca|incentiv|frase|to mal|dificil|animo/.test(q)){const fs=frases(),f=fs[Math.floor(Math.random()*fs.length)]||'Faz o de hoje.';let st=0;for(let d=xp(o)>=60?NOW:addD(NOW,-1);xp(S.dias[iso(d)])>=60;d=addD(d,-1))st++;
+  const falta=[o.ativ?'':'a atividade de hoje',(o.passos||0)>=g.passos?'':nf(g.passos-(o.passos||0))+' passos',AG(o)>=g.agua?'':nf(g.agua-AG(o))+' ml de água'].filter(Boolean);
+  return f+'\n'+(/desist/.test(q)?'Desistir agora é jogar fora o que você já fez. Você não precisa de vontade, precisa do próximo passo. ':'')+(st?'Você está há '+st+(st===1?' dia':' dias')+' seguidos cumprindo. ':'')+(falta.length?'O próximo passo de hoje: '+falta[0]+'.':'Hoje já está tudo cumprido. Descansa com a consciência tranquila.')}
+ if(/^(oi|ola|e ai|bom dia|boa tarde|boa noite|fala|salve)\b/.test(q))return'Fala'+(p.nome?', '+p.nome:'')+'. '+(o.ativ?'Atividade de hoje feita. ':'Hoje é '+atv(c.week[NOW.getDay()]).n.split(' · ').pop().toLowerCase()+'. ')+'Pergunte de comida, treino ou dos seus números, ou peça uma mudança no plano.';
+ if(/obrigad|valeu|tmj|show|top\b/.test(q))return duro?'Agradece cumprindo a missão de hoje.':'Estamos juntos. Segue firme.';
+ return'Essa eu não peguei. Tente assim:\n• "calorias de 150 g de arroz"\n• "como estou hoje" ou "quanto falta"\n• "bebi 500 ml", "pesei 94,2", "treinei"\n• "troca stiff por mesa flexora"\n• "o que você faz" para ver tudo'}
+
+const SUGS=['Como estou hoje?','Quanto falta?','Calorias de 2 ovos','Treino de hoje','Como foi meu sono?','Me motiva','O que você faz?'];
+const MIC='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="ic" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.900V22h2v-3.100A7 7 0 0 0 19 12Z"/></svg>';
+function renderChat(){if(!S.cfg)return;const ch=S.chat&&S.chat.length?S.chat:[{t:'Sou o mestre do dojo. Pergunte de comida, treino, sono e dos seus números, registre o que fez ou peça mudanças no plano. Se travar, diga "o que você faz".'}];
+ $('chat').innerHTML=ch.map(x=>`<div class="msg ${x.q?'eu':''}">${esc(x.t)}</div>`).join('')+(pend?'<div class="row"><button class="pri" data-a="simM">Confirmar</button><button data-a="naoM">Cancelar</button></div>':'');
+ $('sug').innerHTML=SUGS.map(s=>`<button data-a="sug">${s}</button>`).join('');
+ const v=!!(window.Dojo&&Dojo.ouvir);$('mic').hidden=!v;$('mic').innerHTML=MIC;$('vozB').hidden=!(window.Dojo&&Dojo.falar);$('vozB').textContent=C().voz?'Respostas em voz alta: ligado':'Respostas em voz alta: desligado';$('vozB').className=C().voz?'on':'';
+ if(location.hash==='#mestre')scrollTo(0,document.body.scrollHeight)}
+function enviar(t){t=String(t||'').trim();if(!t||!S.cfg)return;let r;try{r=responder(t)}catch(e){r='Tive um problema para responder essa. Tente dizer de outro jeito.'}
+ S.chat=(S.chat||[]).concat([{q:1,t},{t:r}]).slice(-60);gravar();renderChat();$('perg').value='';
+ if(C().voz&&window.Dojo&&Dojo.falar)try{Dojo.falar(r.replace(/[•×]/g,' ').replace(/\n/g,'. '))}catch(e){}}
+window.onFala=t=>{if(t)enviar(t);else{const b=$('mic');if(b)b.classList.remove('on')}};
+
+const VS=['hoje','treino','dieta','evo','mestre','ajustes'];
 function rota(){const h=(location.hash||'#hoje').slice(1),v=!S.cfg?'inicio':VS.includes(h)?h:'hoje';
  ['inicio'].concat(VS).forEach(x=>$('v-'+x).hidden=x!==v);$('nav').hidden=!S.cfg;
- if(v==='ajustes')renderAj();
+ if(v==='ajustes')renderAj();if(v==='mestre')renderChat();
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('sel',a.getAttribute('href')==='#'+v));scrollTo(0,0)}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='perg'){e.preventDefault();enviar(e.target.value)}});
 addEventListener('hashchange',rota);
 if(S.cfg){nativo();estado()}rota();render();puxar();try{const n=window.Dojo&&Dojo.apkNova&&Dojo.apkNova();if(n)onApk(n)}catch(e){}
 }
