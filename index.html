@@ -427,6 +427,8 @@ function renderAj(){const c=C(),p=P(),g=G(),inp=(l,path,v,t,im)=>`<div><label>${
  `<div class="card"><h3>Lembretes</h3><p class="mut" style="margin-top:6px">Até 3 por dia. O horário pode variar alguns minutos, porque o Android agrupa os avisos.</p>${c.lemb.map((l,i)=>`<div class="ord" style="grid-template-columns:minmax(0,1fr) 90px"><input type="time" data-lh="${i}" value="${esc(l.h)}" aria-label="Horário ${i+1}"><button data-a="lOn" data-i="${i}" class="${l.on?'on':''}">${l.on?'Ligado':'Desligado'}</button></div>`).join('')}</div>`+
  `<div class="card"><h3>Suas frases</h3><label>Uma por linha. Elas entram no rodízio diário e nos lembretes.</label><textarea data-set="frases" data-t="s">${esc(c.frases)}</textarea><button data-a="so" class="${c.so?'on':''}" style="margin-top:8px;width:100%">${c.so?'Usando só as minhas frases':'Misturar com as frases do app'}</button></div>`+
  `<div class="card"><h3>Mestre na tela inicial</h3><p class="mut" style="margin:6px 0 10px">Segure um espaço vazio da tela inicial do celular, toque em Widgets, procure Dojo e arraste o Mestre. Ele avisa da meta batida, da noite curta, da pouca água e do treino do dia, e tem um botão de +250 ml.</p>${S.bg===false?'<button class="pri" data-a="bg" style="width:100%">Permitir leitura em segundo plano</button><p class="mut" style="margin-top:6px">Sem isso, o Mestre só atualiza os dados da pulseira quando você abre o app.</p>':''}</div>`+
+ (()=>{if(!(window.Dojo&&Dojo.vozes))return'';let v;try{v=JSON.parse(Dojo.vozes())}catch(e){return''}
+  return`<div class="card"><h3>Voz do mestre</h3>${v.lista&&v.lista.length?`<label>Escolha a voz. Ao trocar, toca uma amostra.</label><select data-voz="1">${v.lista.map(x=>`<option value="${esc(x.n)}"${x.n===v.atual?' selected':''}>${esc(x.r)}</option>`).join('')}</select>`:'<p class="mut" style="margin-top:6px">As vozes ainda estão carregando. Saia e volte a esta tela em alguns segundos.</p>'}<button data-a="grave" data-i="${v.grave?'0':'1'}" class="${v.grave?'on':''}" style="width:100%;margin-top:8px">${v.grave?'Tom mais grave: ligado':'Tom mais grave: desligado'}</button><p class="mut" style="margin-top:6px">As vozes vêm do próprio celular. Se nenhuma agradar, instale mais em Configurações do Android, em Conversão de texto em voz.</p></div>`})()+
  `<div class="card"><h3>Pulseira</h3><p class="mut" style="margin:6px 0 10px">Última leitura: ${esc(S.dbg||'ainda não sincronizou')}</p><button data-a="sinc" style="width:100%">Sincronizar agora</button></div>`+
  `<div class="card"><h3>Atualizações</h3><p class="mut" style="margin:6px 0 10px">As telas se atualizam sozinhas ao abrir o app. Versão: ${esc(window.Dojo&&Dojo.versao?Dojo.versao():'navegador')}.</p><button data-a="busca" id="buscaB" style="width:100%">Buscar atualização agora</button></div>`+
  `<div class="card"><h3>Treino e dieta</h3><p class="mut" style="margin:6px 0 10px">Você também pode pedir as mudanças ao Mestre, por texto ou voz. Para trocar exercícios, abra o treino do dia e toque em Trocar exercícios. Para trocar alimentos e gramas, abra Dieta e toque em Editar refeições.</p><div class="g2"><a class="btn" href="#treino">Abrir treino</a><a class="btn" href="#dieta">Abrir dieta</a></div></div>`;
@@ -462,6 +464,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a==='cTam'){c.tam[i]=c.tam[i]==='m'?'i':'m';aj();return}
  if(a==='bg'){if(window.Dojo)Dojo.connect();return}
  if(a==='sinc'){if(window.Dojo)Dojo.sync();return}
+ if(a==='grave'){if(window.Dojo&&Dojo.vozGrave){Dojo.vozGrave(i==='1');setTimeout(renderAj,150)}return}
  if(a==='apk'){if(window.Dojo&&Dojo.instalar){b.textContent='Baixando…';Dojo.instalar()}return}
  if(a==='busca'){if(window.Dojo&&Dojo.atualizar){b.textContent='Checando…';Dojo.atualizar()}return}
  if(a==='so'){c.so=!c.so;aj();return}
@@ -482,6 +485,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!S.cfg){i
  else if(d.ex){c.W[c.week[selDia]].e[+d.ex][+d.f]=t.value.trim()||'Exercício';gravar()}
  else if(d.mf){const[m,x]=d.mf.split('.'),it=c.meals[+m].i[+x],kc=mac(it)[0];it[0]=t.value;it[1]=Math.max(5,Math.round(kc/F[t.value][1]*100/5)*5);salvar()}
  else if(d.mg){const[m,x]=d.mg.split('.');c.meals[+m].i[+x][1]=Math.max(0,Math.round(num(t.value)));salvar()}
+ else if(d.voz){if(window.Dojo&&Dojo.escolherVoz)Dojo.escolherVoz(t.value)}
  else if(d.wk){c.week[+d.wk]=t.value;gravar();nativo();render()}
  else if(d.lh){c.lemb[+d.lh].h=t.value;gravar();nativo()}
  else if(d.set){const ks=d.set.split('.');let x=c;while(ks.length>1)x=x[ks.shift()];x[ks[0]]=d.t==='n'?num(t.value):t.value;gravar();nativo();render()}});

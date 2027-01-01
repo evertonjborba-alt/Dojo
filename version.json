@@ -1,6 +1,6 @@
 {
-  "web": 8,
-  "apk": 6,
+  "web": 9,
+  "apk": 7,
   "apkUrl": "https://raw.githubusercontent.com/evertonjborba-alt/dojo/main/Dojo.apk",
-  "notas": "Versão 0.6: fale com o Mestre por voz e ouça as respostas."
+  "notas": "Versão 0.7: escolha a voz do Mestre (masculina) e o tom mais grave."
 }
